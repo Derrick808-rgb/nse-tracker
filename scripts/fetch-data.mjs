@@ -31,14 +31,13 @@ export function parseSA(html) {
   const out = [];
   for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => strip(c[1]));
-    if (cells.length < 6) continue;
-    const t = cells[1];
-    if (!/^[A-Z0-9-]{2,8}$/.test(t)) continue;
-    const price = num(cells[4]);
+    const i = cells.findIndex((c) => /^(?=.*[A-Z])[A-Z0-9-]{2,8}$/.test(c));
+    if (i < 0 || cells.length < i + 5) continue;
+    const price = num(cells[i + 3]);
     if (!(price > 0)) continue;
-    const pct = num(cells[5]);
+    const pct = num(cells[i + 4]);
     const chg = isNaN(pct) ? null : Math.round((price - price / (1 + pct / 100)) * 100) / 100;
-    out.push({ t, name: cells[2], vol: '', price, chg });
+    out.push({ t: cells[i], name: cells[i + 1], vol: '', price, chg });
   }
   return out;
 }
@@ -82,7 +81,11 @@ async function main() {
     try {
       html = await get('https://stockanalysis.com/list/nairobi-stock-exchange/');
       rows = parseSA(html);
-      console.log('SA rows:', rows.length, 'chars:', html.length, 'sample:', html.slice(0, 200).replace(/\s+/g, ' '));
+      console.log('SA rows:', rows.length);
+      if (rows.length < 30) {
+        const k = html.indexOf('SCOM');
+        console.log('tr count:', (html.match(/<tr/g) || []).length, 'SCOM at:', k, 'around:', html.slice(Math.max(0, k - 150), k + 350).replace(/\s+/g, ' '));
+      }
     } catch (e) {
       console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
     }
