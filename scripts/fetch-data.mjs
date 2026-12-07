@@ -1,5 +1,5 @@
 // Fetches NSE prices and news and writes prices.txt and news.json.
-// Run by GitHub Actions on trading days.
+// Prices come from myStocks (end-of-day / delayed). Run by GitHub Actions on trading days.
 import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
@@ -10,6 +10,81 @@ async function get(url) {
 }
 const strip = (s) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").trim();
 const num = (s) => parseFloat(String(s).replace(/,/g, '').replace('+', ''));
+
+const STOCKS = {
+  ABSA: 'ABSA Bank Kenya Plc',
+  GLD: 'ABSA NewGold ETF',
+  ALP: 'Africa Logistics Properties Industrial I-REIT',
+  AMAC: 'Africa Mega Agricorp Plc',
+  BAMB: 'Bamburi Cement Ltd',
+  BKG: 'BK Group Plc',
+  BOC: 'BOC Kenya Plc',
+  BRIT: 'Britam Holdings Plc',
+  BAT: 'British American Tobacco Kenya Plc',
+  CGEN: 'Car and General (K) Ltd',
+  CARB: 'Carbacid Investments Plc',
+  CTUM: 'Centum Investment Company Plc',
+  CIC: 'CIC Insurance Group Ltd',
+  COOP: 'Co-operative Bank of Kenya Ltd',
+  CRWN: 'Crown Paints Kenya Plc',
+  DNTE: 'Dangote Petroleum Refinery & Petrochemicals GDR',
+  DCON: 'Deacons (East Africa) Plc',
+  DTK: 'Diamond Trust Bank Kenya Ltd',
+  EGAD: 'Eaagads Ltd',
+  EABL: 'East African Breweries Ltd',
+  CABL: 'East African Cables Plc',
+  PORT: 'East African Portland Cement Ltd',
+  EQTY: 'Equity Group Holdings Plc',
+  EVRD: 'Eveready East Africa Ltd',
+  XPRS: 'Express Kenya Plc',
+  FMLY: 'Family Bank Limited',
+  FTGH: 'Flame Tree Group Holdings Ltd',
+  HFCB: 'HFCB Group Plc',
+  HAFR: 'Home Afrika Ltd',
+  HBE: 'Homeboyz Entertainment Plc',
+  IMH: 'I & M Holdings Plc',
+  JUB: 'Jubilee Holdings Ltd',
+  KUKZ: 'Kakuzi Plc',
+  KAPC: 'Kapchorua Tea Kenya Plc',
+  KCB: 'KCB Group Plc',
+  KQ: 'Kenya Airways Plc',
+  KEGN: 'Kenya Electricity Generating Company Plc',
+  KPC: 'Kenya Pipeline Company Plc',
+  'KPLC-P4': 'Kenya Power and Lighting Co. Plc 4% Preferential',
+  'KPLC-P7': 'Kenya Power and Lighting Co. Plc 7% Preferential',
+  KPLC: 'Kenya Power and Lighting Company Plc',
+  KNRE: 'Kenya Re-Insurance Corporation Ltd',
+  KURV: 'Kurwitu Ventures Ltd',
+  LAPR: 'LAPTrust Imara Income-REIT',
+  LBTY: 'Liberty Kenya Holdings Ltd',
+  LIMT: 'Limuru Tea Plc',
+  LKL: 'Longhorn Publishers Plc',
+  NBV: 'Nairobi Business Ventures Ltd',
+  NSE: 'Nairobi Securities Exchange Plc',
+  NMG: 'Nation Media Group Plc',
+  NCBA: 'NCBA Group Plc',
+  OCH: 'Olympia Capital Holdings Ltd',
+  QMRT: 'Quick Mart Plc',
+  SCOM: 'Safaricom Plc',
+  SMER: 'Sameer Africa Plc',
+  SLAM: 'Sanlam Allianz Holdings (Kenya) Plc',
+  SASN: 'Sasini Plc',
+  SMWF: 'Satrix MSCI World Feeder ETF',
+  SKL: 'Shri Krishana Overseas Plc',
+  SBIC: 'Stanbic Holdings Plc',
+  SCBK: 'Standard Chartered Bank Kenya Ltd',
+  SGL: 'Standard Group Plc',
+  TOTL: 'TotalEnergies Marketing Kenya Plc',
+  TPSE: 'TPS Eastern Africa (Serena) Ltd',
+  TCL: 'Trans-Century Plc',
+  TRFC: 'Two Rivers International Finance & Innovation Center',
+  UCHM: 'Uchumi Supermarket Plc',
+  UMME: 'Umeme Ltd',
+  UNGA: 'Unga Group Ltd',
+  WTK: 'Williamson Tea Kenya Plc',
+  SCAN: 'WPP ScanGroup Plc',
+  WSAB: 'WSA Banking Index ETF',
+};
 
 export function parsePrices(html) {
   const out = [];
@@ -25,6 +100,16 @@ export function parsePrices(html) {
     out.push({ t, name: cells[1], vol: isNaN(vol) ? '' : String(vol).replace(/\B(?=(\d{3})+(?!\d))/g, ','), price, chg: isNaN(chg) ? null : chg });
   }
   return out;
+}
+
+export function parseMy(html) {
+  const p = html.match(/id=["']?rtPrice2["']?>\s*([\d,]+(?:\.\d+)?)\s*</);
+  if (!p) return null;
+  const price = num(p[1]);
+  if (!(price > 0)) return null;
+  const v = html.match(/id=["']?rtPrev["']?>\s*([\d,]+(?:\.\d+)?)\s*</);
+  const prev = v ? num(v[1]) : NaN;
+  return { price, chg: isNaN(prev) ? null : Math.round((price - prev) * 100) / 100 };
 }
 
 export function parseNasi(html) {
@@ -58,32 +143,66 @@ function parseRss(xml) {
   return items;
 }
 
-async function probe(label, url, re, re2) {
-  try {
-    const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en' } });
-    const h = await r.text();
-    const m = h.match(re);
-    console.log(label, 'status', r.status, 'len', h.length, 'match:', m ? m[0].slice(0, 150) : 'none');
-    if (re2) {
-      const m2 = h.match(re2);
-      console.log(label, 'match2:', m2 ? m2[0].replace(/\s+/g, ' ').slice(0, 250) : 'none');
-    }
-  } catch (e) {
-    console.log(label, 'failed:', e.message, e.cause && (e.cause.code || e.cause.message));
-  }
+async function pool(items, n, fn) {
+  const res = new Array(items.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (i < items.length) {
+        const k = i++;
+        res[k] = await fn(items[k]);
+      }
+    })
+  );
+  return res;
 }
 
 async function main() {
   let failed = false;
   try {
-    await probe('GOOGLE', 'https://www.google.com/finance/quote/SCOM:NASE', /data-last-price="[^"]*"/, /Previous close[\s\S]{0,300}/);
-    await probe('MYSTOCKS-M', 'https://live.mystocks.co.ke/m/stock=SCOM', /KES\s*[\d.,]+[^<]{0,60}/, /Previous[\s\S]{0,200}/);
-    await probe('MYSTOCKS', 'https://live.mystocks.co.ke/stock=SCOM', /Price: KES [\d.,]+/, /Previous[\s\S]{0,200}/);
-    const html = await get('https://afx.kwayisi.org/nse/');
-    const rows = parsePrices(html);
+    let rows = [];
+    let nasi = 0;
+    try {
+      let firstErr = '';
+      let sample = '';
+      const list = Object.entries(STOCKS);
+      const got = await pool(list, 4, async ([t, name]) => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const h = await get('https://live.mystocks.co.ke/stock=' + t);
+            const q = parseMy(h);
+            if (!q) {
+              if (!sample) sample = t + ': price marker not found, length ' + h.length;
+              return null;
+            }
+            return { t, name, vol: '', price: q.price, chg: q.chg };
+          } catch (e) {
+            if (!firstErr) firstErr = t + ': ' + e.message + ' ' + (e.cause && (e.cause.code || e.cause.message));
+          }
+        }
+        return null;
+      });
+      rows = got.filter(Boolean);
+      console.log('myStocks quotes read:', rows.length, 'of', list.length);
+      if (firstErr) console.log('First error:', firstErr);
+      if (sample) console.log('Sample:', sample);
+      try {
+        const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI'));
+        if (q) nasi = q.price;
+      } catch (e) {
+        console.log('NASI skipped:', e.message);
+      }
+    } catch (e) {
+      console.error('myStocks failed:', e.message, e.cause && (e.cause.code || e.cause.message));
+    }
+    if (rows.length < 30) {
+      const html = await get('https://afx.kwayisi.org/nse/');
+      rows = parsePrices(html);
+      nasi = parseNasi(html);
+    }
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
-    fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
-    console.log('Prices written:', rows.length);
+    fs.writeFileSync('prices.txt', toLines(rows, nasi));
+    console.log('Prices written:', rows.length, 'NASI:', nasi);
   } catch (e) {
     console.error('PRICES FAILED:', e.message, e.cause && (e.cause.code || e.cause.message));
     failed = true;
