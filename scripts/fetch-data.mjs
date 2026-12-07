@@ -61,7 +61,7 @@ function parseRss(xml) {
 async function main() {
   let failed = false;
   try {
-    const html = await get('https://afx.kwayisi.org/nse/').catch(() => get('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://afx.kwayisi.org/nse/')));
+    const html = await get('https://afx.kwayisi.org/nse/').catch(() => get('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://afx.kwayisi.org/nse/'))).catch(() => get('https://corsproxy.io/?url=' + encodeURIComponent('https://afx.kwayisi.org/nse/')));
     const rows = parsePrices(html);
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
     fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
