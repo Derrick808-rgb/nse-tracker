@@ -84,7 +84,15 @@ async function main() {
       console.log('SA rows:', rows.length);
       if (rows.length < 30) {
         const k = html.indexOf('SCOM');
-        console.log('tr count:', (html.match(/<tr/g) || []).length, 'SCOM at:', k, 'around:', html.slice(Math.max(0, k - 150), k + 350).replace(/\s+/g, ' '));
+        const k2 = html.indexOf('SCOM', k + 10);
+        console.log('SCOM #2 at:', k2, 'around:', html.slice(Math.max(0, k2 - 120), k2 + 400).replace(/\s+/g, ' '));
+        console.log('price words:', (html.match(/price/gi) || []).length);
+        try {
+          const y = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/SCOM.NR', { headers: { 'user-agent': UA } });
+          console.log('Yahoo status:', y.status, (await y.text()).slice(0, 300));
+        } catch (e2) {
+          console.log('Yahoo failed:', e2.message, e2.cause && (e2.cause.code || e2.cause.message));
+        }
       }
     } catch (e) {
       console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
