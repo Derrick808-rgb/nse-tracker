@@ -1,5 +1,5 @@
 // Fetches NSE prices and news and writes prices.txt and news.json.
-// Run by GitHub Actions every 15 minutes on trading days.
+// Run by GitHub Actions on trading days.
 import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
@@ -27,19 +27,27 @@ export function parsePrices(html) {
   return out;
 }
 
-export function parseSA(html) {
+export function parseSAList(html) {
   const out = [];
-  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
-    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => strip(c[1]));
-    const i = cells.findIndex((c) => /^(?=.*[A-Z])[A-Z0-9-]{2,8}$/.test(c));
-    if (i < 0 || cells.length < i + 5) continue;
-    const price = num(cells[i + 3]);
-    if (!(price > 0)) continue;
-    const pct = num(cells[i + 4]);
-    const chg = isNaN(pct) ? null : Math.round((price - price / (1 + pct / 100)) * 100) / 100;
-    out.push({ t: cells[i], name: cells[i + 1], vol: '', price, chg });
+  const seen = new Set();
+  for (const m of html.matchAll(/s:"nase\/([A-Z0-9-]+)",n:"([^"]*)"/g)) {
+    if (seen.has(m[1])) continue;
+    seen.add(m[1]);
+    out.push({ t: m[1], name: m[2] });
   }
   return out;
+}
+
+export function parseQuote(html) {
+  const txt = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ');
+  const m = txt.match(/Currency is [A-Z]{3}\s*([\d,]+(?:\.\d+)?)\s*([+-]?[\d,]*\.?\d+)\s*\(\s*([+-]?[\d.,]+)%\s*\)/);
+  if (!m) return null;
+  return { price: num(m[1]), chg: num(m[2]) };
 }
 
 export function parseNasi(html) {
@@ -73,27 +81,51 @@ function parseRss(xml) {
   return items;
 }
 
+async function pool(items, n, fn) {
+  const res = new Array(items.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (i < items.length) {
+        const k = i++;
+        res[k] = await fn(items[k]);
+      }
+    })
+  );
+  return res;
+}
+
 async function main() {
   let failed = false;
   try {
     let html = '';
     let rows = [];
     try {
-      html = await get('https://stockanalysis.com/list/nairobi-stock-exchange/');
-      rows = parseSA(html);
-      console.log('SA rows:', rows.length);
-      if (rows.length < 30) {
-        const k = html.indexOf('SCOM');
-        const k2 = html.indexOf('SCOM', k + 10);
-        console.log('SCOM #2 at:', k2, 'around:', html.slice(Math.max(0, k2 - 120), k2 + 400).replace(/\s+/g, ' '));
-        console.log('price words:', (html.match(/price/gi) || []).length);
+      const list = parseSAList(await get('https://stockanalysis.com/list/nairobi-stock-exchange/'));
+      console.log('SA list:', list.length);
+      let firstErr = '';
+      let sample = '';
+      const quotes = await pool(list, 5, async (s) => {
         try {
-          const y = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/SCOM.NR', { headers: { 'user-agent': UA } });
-          console.log('Yahoo status:', y.status, (await y.text()).slice(0, 300));
-        } catch (e2) {
-          console.log('Yahoo failed:', e2.message, e2.cause && (e2.cause.code || e2.cause.message));
+          const h = await get('https://stockanalysis.com/quote/nase/' + s.t + '/');
+          const q = parseQuote(h);
+          if (!q) {
+            if (!sample) {
+              const k = h.indexOf('Currency is');
+              sample = s.t + ': ' + (k < 0 ? 'no "Currency is" text, length ' + h.length : h.slice(k, k + 300).replace(/\s+/g, ' '));
+            }
+            return null;
+          }
+          return { t: s.t, name: s.name, vol: '', price: q.price, chg: q.chg };
+        } catch (e) {
+          if (!firstErr) firstErr = s.t + ': ' + e.message + ' ' + (e.cause && (e.cause.code || e.cause.message));
+          return null;
         }
-      }
+      });
+      rows = quotes.filter(Boolean);
+      console.log('SA quotes read:', rows.length, 'of', list.length);
+      if (firstErr) console.log('First error:', firstErr);
+      if (sample) console.log('Sample:', sample);
     } catch (e) {
       console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
     }
@@ -102,7 +134,7 @@ async function main() {
       rows = parsePrices(html);
     }
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
-    fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
+    fs.writeFileSync('prices.txt', toLines(rows, html ? parseNasi(html) : 0));
     console.log('Prices written:', rows.length);
   } catch (e) {
     console.error('PRICES FAILED:', e.message, e.cause && (e.cause.code || e.cause.message));
