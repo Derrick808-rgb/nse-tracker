@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url) {
   const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xml,*/*' } });
   if (!r.ok) throw new Error(url + ' returned ' + r.status);
@@ -143,20 +144,6 @@ function parseRss(xml) {
   return items;
 }
 
-async function pool(items, n, fn) {
-  const res = new Array(items.length);
-  let i = 0;
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      while (i < items.length) {
-        const k = i++;
-        res[k] = await fn(items[k]);
-      }
-    })
-  );
-  return res;
-}
-
 async function main() {
   let failed = false;
   try {
@@ -166,27 +153,30 @@ async function main() {
       let firstErr = '';
       let sample = '';
       const list = Object.entries(STOCKS);
-      const got = await pool(list, 4, async ([t, name]) => {
-        for (let attempt = 0; attempt < 2; attempt++) {
+      for (const [t, name] of list) {
+        let done = false;
+        for (let attempt = 0; attempt < 3 && !done; attempt++) {
           try {
+            await sleep(attempt === 0 ? 700 : 5000 * attempt);
             const h = await get('https://live.mystocks.co.ke/stock=' + t);
             const q = parseMy(h);
             if (!q) {
               if (!sample) sample = t + ': price marker not found, length ' + h.length;
-              return null;
+              done = true;
+            } else {
+              rows.push({ t, name, vol: '', price: q.price, chg: q.chg });
+              done = true;
             }
-            return { t, name, vol: '', price: q.price, chg: q.chg };
           } catch (e) {
             if (!firstErr) firstErr = t + ': ' + e.message + ' ' + (e.cause && (e.cause.code || e.cause.message));
           }
         }
-        return null;
-      });
-      rows = got.filter(Boolean);
+      }
       console.log('myStocks quotes read:', rows.length, 'of', list.length);
       if (firstErr) console.log('First error:', firstErr);
       if (sample) console.log('Sample:', sample);
       try {
+        await sleep(700);
         const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI'));
         if (q) nasi = q.price;
       } catch (e) {
@@ -213,7 +203,10 @@ async function main() {
       'https://news.google.com/rss/search?q=NSE+Kenya+dividend+OR+profit+OR+results+when:14d&hl=en-KE&gl=KE&ceid=KE:en',
     ];
     const seen = new Set(), all = [];
-    for (const f of feeds) for (const it of parseRss(await get(f))) if (!seen.has(it.title)) { seen.add(it.title); all.push(it); }
+    for (const f of feeds) {
+      await sleep(1500);
+      for (const it of parseRss(await get(f))) if (!seen.has(it.title)) { seen.add(it.title); all.push(it); }
+    }
     all.sort((a, b) => (a.publish_date < b.publish_date ? 1 : -1));
     if (all.length >= 5) { fs.writeFileSync('news.json', JSON.stringify({ results: all.slice(0, 40) })); console.log('News written:', all.length); }
   } catch (e) {
