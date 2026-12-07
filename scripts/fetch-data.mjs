@@ -27,29 +27,6 @@ export function parsePrices(html) {
   return out;
 }
 
-export function parseSAList(html) {
-  const out = [];
-  const seen = new Set();
-  for (const m of html.matchAll(/s:"nase\/([A-Z0-9-]+)",n:"([^"]*)"/g)) {
-    if (seen.has(m[1])) continue;
-    seen.add(m[1]);
-    out.push({ t: m[1], name: m[2] });
-  }
-  return out;
-}
-
-export function parseQuote(html) {
-  const txt = html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ');
-  const m = txt.match(/Currency is [A-Z]{3}\s*([\d,]+(?:\.\d+)?)\s*([+-]?[\d,]*\.?\d+)\s*\(\s*([+-]?[\d.,]+)%\s*\)/);
-  if (!m) return null;
-  return { price: num(m[1]), chg: num(m[2]) };
-}
-
 export function parseNasi(html) {
   const txt = strip(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' '));
   const m = txt.match(/NASI[^0-9]{0,120}?(\d{2,4}(?:\.\d{1,2})?)/);
@@ -81,60 +58,31 @@ function parseRss(xml) {
   return items;
 }
 
-async function pool(items, n, fn) {
-  const res = new Array(items.length);
-  let i = 0;
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      while (i < items.length) {
-        const k = i++;
-        res[k] = await fn(items[k]);
-      }
-    })
-  );
-  return res;
+async function probe(label, url, re, re2) {
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en' } });
+    const h = await r.text();
+    const m = h.match(re);
+    console.log(label, 'status', r.status, 'len', h.length, 'match:', m ? m[0].slice(0, 150) : 'none');
+    if (re2) {
+      const m2 = h.match(re2);
+      console.log(label, 'match2:', m2 ? m2[0].replace(/\s+/g, ' ').slice(0, 250) : 'none');
+    }
+  } catch (e) {
+    console.log(label, 'failed:', e.message, e.cause && (e.cause.code || e.cause.message));
+  }
 }
 
 async function main() {
   let failed = false;
   try {
-    let html = '';
-    let rows = [];
-    try {
-      const list = parseSAList(await get('https://stockanalysis.com/list/nairobi-stock-exchange/'));
-      console.log('SA list:', list.length);
-      let firstErr = '';
-      let sample = '';
-      const quotes = await pool(list, 5, async (s) => {
-        try {
-          const h = await get('https://stockanalysis.com/quote/nase/' + s.t + '/');
-          const q = parseQuote(h);
-          if (!q) {
-            if (!sample) {
-              const k = h.indexOf('Currency is');
-              sample = s.t + ': ' + (k < 0 ? 'no "Currency is" text, length ' + h.length : h.slice(k, k + 300).replace(/\s+/g, ' '));
-            }
-            return null;
-          }
-          return { t: s.t, name: s.name, vol: '', price: q.price, chg: q.chg };
-        } catch (e) {
-          if (!firstErr) firstErr = s.t + ': ' + e.message + ' ' + (e.cause && (e.cause.code || e.cause.message));
-          return null;
-        }
-      });
-      rows = quotes.filter(Boolean);
-      console.log('SA quotes read:', rows.length, 'of', list.length);
-      if (firstErr) console.log('First error:', firstErr);
-      if (sample) console.log('Sample:', sample);
-    } catch (e) {
-      console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
-    }
-    if (rows.length < 30) {
-      html = await get('https://afx.kwayisi.org/nse/');
-      rows = parsePrices(html);
-    }
+    await probe('GOOGLE', 'https://www.google.com/finance/quote/SCOM:NASE', /data-last-price="[^"]*"/, /Previous close[\s\S]{0,300}/);
+    await probe('MYSTOCKS-M', 'https://live.mystocks.co.ke/m/stock=SCOM', /KES\s*[\d.,]+[^<]{0,60}/, /Previous[\s\S]{0,200}/);
+    await probe('MYSTOCKS', 'https://live.mystocks.co.ke/stock=SCOM', /Price: KES [\d.,]+/, /Previous[\s\S]{0,200}/);
+    const html = await get('https://afx.kwayisi.org/nse/');
+    const rows = parsePrices(html);
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
-    fs.writeFileSync('prices.txt', toLines(rows, html ? parseNasi(html) : 0));
+    fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
     console.log('Prices written:', rows.length);
   } catch (e) {
     console.error('PRICES FAILED:', e.message, e.cause && (e.cause.code || e.cause.message));
