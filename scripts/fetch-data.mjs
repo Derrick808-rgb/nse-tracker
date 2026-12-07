@@ -5,7 +5,10 @@ import fs from 'node:fs';
 const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url) {
-  const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xml,*/*' } });
+  const r = await fetch(url, {
+    headers: { 'user-agent': UA, accept: 'text/html,application/xml,*/*' },
+    signal: AbortSignal.timeout(15000),
+  });
   if (!r.ok) throw new Error(url + ' returned ' + r.status);
   return r.text();
 }
@@ -153,12 +156,19 @@ async function main() {
       let firstErr = '';
       let sample = '';
       const list = Object.entries(STOCKS);
+      const deadline = Date.now() + 4 * 60 * 1000;
+      let streak = 0;
       for (const [t, name] of list) {
+        if (Date.now() > deadline || streak >= 5) {
+          console.log('Stopping myStocks early (too slow or blocked), using fallback site');
+          break;
+        }
         let done = false;
-        for (let attempt = 0; attempt < 3 && !done; attempt++) {
+        for (let attempt = 0; attempt < 2 && !done; attempt++) {
           try {
-            await sleep(attempt === 0 ? 700 : 5000 * attempt);
+            await sleep(attempt === 0 ? 700 : 3000);
             const h = await get('https://live.mystocks.co.ke/stock=' + t);
+            streak = 0;
             const q = parseMy(h);
             if (!q) {
               if (!sample) sample = t + ': price marker not found, length ' + h.length;
@@ -168,6 +178,7 @@ async function main() {
               done = true;
             }
           } catch (e) {
+            streak++;
             if (!firstErr) firstErr = t + ': ' + e.message + ' ' + (e.cause && (e.cause.code || e.cause.message));
           }
         }
@@ -175,17 +186,20 @@ async function main() {
       console.log('myStocks quotes read:', rows.length, 'of', list.length);
       if (firstErr) console.log('First error:', firstErr);
       if (sample) console.log('Sample:', sample);
-      try {
-        await sleep(700);
-        const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI'));
-        if (q) nasi = q.price;
-      } catch (e) {
-        console.log('NASI skipped:', e.message);
+      if (rows.length >= 30) {
+        try {
+          await sleep(700);
+          const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI'));
+          if (q) nasi = q.price;
+        } catch (e) {
+          console.log('NASI skipped:', e.message);
+        }
       }
     } catch (e) {
       console.error('myStocks failed:', e.message, e.cause && (e.cause.code || e.cause.message));
     }
     if (rows.length < 30) {
+      console.log('Trying afx.kwayisi.org fallback');
       const html = await get('https://afx.kwayisi.org/nse/');
       rows = parsePrices(html);
       nasi = parseNasi(html);
