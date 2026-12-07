@@ -4,10 +4,10 @@ import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function get(url) {
+async function get(url, ms = 15000) {
   const r = await fetch(url, {
     headers: { 'user-agent': UA, accept: 'text/html,application/xml,*/*' },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(ms),
   });
   if (!r.ok) throw new Error(url + ' returned ' + r.status);
   return r.text();
@@ -122,6 +122,19 @@ export function parseNasi(html) {
   return m ? parseFloat(m[1]) : 0;
 }
 
+export function parseMd(md) {
+  const out = [];
+  for (const line of md.split('\n')) {
+    const m = line.match(/^\|\[([A-Z0-9-]{2,8})\]\([^)]*\)\s*\|\[([^\]]*)\]\([^)]*\)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|/);
+    if (!m) continue;
+    const price = num(m[4]);
+    if (!(price > 0)) continue;
+    const chg = num(m[5]);
+    out.push({ t: m[1], name: m[2], vol: m[3].trim(), price, chg: isNaN(chg) ? null : chg });
+  }
+  return out;
+}
+
 export function toLines(rows, nasi) {
   const L = ['# Updated ' + new Date().toISOString()];
   if (nasi) L.push('|NASI Index |Year-to-Date |Market Cap. |', '| --- | --- | --- |', '|' + nasi + ' |');
@@ -200,9 +213,19 @@ async function main() {
     }
     if (rows.length < 30) {
       console.log('Trying afx.kwayisi.org fallback');
-      const html = await get('https://afx.kwayisi.org/nse/');
-      rows = parsePrices(html);
-      nasi = parseNasi(html);
+      try {
+        const html = await get('https://afx.kwayisi.org/nse/');
+        rows = parsePrices(html);
+        nasi = parseNasi(html);
+      } catch (e) {
+        console.log('afx direct failed:', e.message);
+      }
+    }
+    if (rows.length < 30) {
+      console.log('Trying via reader proxy');
+      const md = await get('https://r.jina.ai/https://afx.kwayisi.org/nse/', 45000);
+      rows = parseMd(md);
+      nasi = parseNasi(md);
     }
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
     fs.writeFileSync('prices.txt', toLines(rows, nasi));
