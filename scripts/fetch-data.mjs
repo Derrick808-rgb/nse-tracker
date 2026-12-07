@@ -82,6 +82,7 @@ async function main() {
     try {
       html = await get('https://stockanalysis.com/list/nairobi-stock-exchange/');
       rows = parseSA(html);
+      console.log('SA rows:', rows.length, 'chars:', html.length, 'sample:', html.slice(0, 200).replace(/\s+/g, ' '));
     } catch (e) {
       console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
     }
