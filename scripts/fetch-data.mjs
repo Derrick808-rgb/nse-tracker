@@ -67,7 +67,7 @@ async function main() {
     fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
     console.log('Prices written:', rows.length);
   } catch (e) {
-    console.error('PRICES FAILED:', e.message);
+    console.error('PRICES FAILED:', e.message, e.cause && (e.cause.code || e.cause.message));
     failed = true;
   }
   try {
