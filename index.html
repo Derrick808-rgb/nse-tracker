@@ -42,6 +42,80 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
 </style>
 </head>
 <body>
+  <script>
+(function () {
+  var FIXED = {
+    '01-01': 'New Year', '05-01': 'Labour Day', '06-01': 'Madaraka Day',
+    '10-10': 'Utamaduni Day', '10-20': 'Mashujaa Day', '12-12': 'Jamhuri Day',
+    '12-25': 'Christmas Day', '12-26': 'Boxing Day'
+  };
+  // Moving holidays: add new ones here each year (format YYYY-MM-DD)
+  var EXTRA = {
+    '2027-03-26': 'Good Friday',
+    '2027-03-29': 'Easter Monday'
+  };
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function mmdd(t) { return p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate()); }
+  function ymd(t) { return t.getUTCFullYear() + '-' + mmdd(t); }
+
+  function holiday(t) {
+    if (FIXED[mmdd(t)]) return FIXED[mmdd(t)];
+    if (EXTRA[ymd(t)]) return EXTRA[ymd(t)];
+    // If a fixed holiday falls on Sunday, Monday is off too
+    var prev = new Date(t.getTime() - 86400000);
+    if (prev.getUTCDay() === 0 && FIXED[mmdd(prev)]) return FIXED[mmdd(prev)] + ' (observed)';
+    return null;
+  }
+  function trading(t) {
+    var d = t.getUTCDay();
+    return d > 0 && d < 6 && !holiday(t);
+  }
+
+  var bar = document.createElement('div');
+  bar.style.cssText = 'padding:8px 12px;text-align:center;font-size:13px;font-weight:600;color:#fff;';
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  function update() {
+    var parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Nairobi', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', hour12: false
+    }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+
+    var today = new Date(Date.UTC(o.year, o.month - 1, o.day));
+    var mins = (o.hour % 24) * 60 + o.minute;
+    var isTrading = trading(today);
+
+    if (isTrading && mins >= 540 && mins < 900) {
+      bar.style.background = '#16a34a';
+      bar.textContent = '● Market open · closes 3:00pm';
+      return;
+    }
+
+    var next;
+    if (isTrading && mins < 540) {
+      next = 'today 9:00am';
+    } else {
+      for (var i = 1; i <= 14; i++) {
+        var n = new Date(today.getTime() + i * 86400000);
+        if (trading(n)) {
+          next = (i === 1 ? 'tomorrow' : DAYS[n.getUTCDay()]) + ' 9:00am';
+          break;
+        }
+      }
+    }
+    var why = holiday(today);
+    bar.style.background = '#b91c1c';
+    bar.textContent = '● Market closed' + (why ? ' · ' + why : '') +
+      ' · showing last close · opens ' + next;
+  }
+  update();
+  setInterval(update, 60000);
+})();
+</script>
 <main id="app"></main>
 <nav><button data-t="pf">Portfolio</button><button data-t="mk">Market</button><button data-t="add">Trade</button><button data-t="dv">Dividends</button><button data-t="nw">News</button><button data-t="st">Settings</button></nav>
 <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
