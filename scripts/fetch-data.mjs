@@ -27,6 +27,22 @@ export function parsePrices(html) {
   return out;
 }
 
+export function parseSA(html) {
+  const out = [];
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => strip(c[1]));
+    if (cells.length < 6) continue;
+    const t = cells[1];
+    if (!/^[A-Z0-9-]{2,8}$/.test(t)) continue;
+    const price = num(cells[4]);
+    if (!(price > 0)) continue;
+    const pct = num(cells[5]);
+    const chg = isNaN(pct) ? null : Math.round((price - price / (1 + pct / 100)) * 100) / 100;
+    out.push({ t, name: cells[2], vol: '', price, chg });
+  }
+  return out;
+}
+
 export function parseNasi(html) {
   const txt = strip(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' '));
   const m = txt.match(/NASI[^0-9]{0,120}?(\d{2,4}(?:\.\d{1,2})?)/);
@@ -61,8 +77,18 @@ function parseRss(xml) {
 async function main() {
   let failed = false;
   try {
-    const html = await get('https://afx.kwayisi.org/nse/').catch(() => get('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://afx.kwayisi.org/nse/'))).catch(() => get('https://corsproxy.io/?url=' + encodeURIComponent('https://afx.kwayisi.org/nse/')));
-    const rows = parsePrices(html);
+    let html = '';
+    let rows = [];
+    try {
+      html = await get('https://stockanalysis.com/list/nairobi-stock-exchange/');
+      rows = parseSA(html);
+    } catch (e) {
+      console.error('StockAnalysis failed:', e.message, e.cause && (e.cause.code || e.cause.message));
+    }
+    if (rows.length < 30) {
+      html = await get('https://afx.kwayisi.org/nse/');
+      rows = parsePrices(html);
+    }
     if (rows.length < 30) throw new Error('Only ' + rows.length + ' price rows found. The website layout may have changed.');
     fs.writeFileSync('prices.txt', toLines(rows, parseNasi(html)));
     console.log('Prices written:', rows.length);
