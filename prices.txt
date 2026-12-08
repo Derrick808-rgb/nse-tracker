@@ -1,4 +1,4 @@
-# Updated 2026-12-07T18:52:41.198Z
+# Updated 2026-12-08T09:20:42.176Z
 |NASI Index |Year-to-Date |Market Cap. |
 | --- | --- | --- |
 |233.37 |
@@ -75,4 +75,4 @@
 |[UNGA](https://afx.kwayisi.org/nse/unga.html "Unga Group Ltd") |[Unga Group Ltd](https://afx.kwayisi.org/nse/unga.html) | |34.15 |+0.15 |
 |[WTK](https://afx.kwayisi.org/nse/wtk.html "Williamson Tea Kenya Plc") |[Williamson Tea Kenya Plc](https://afx.kwayisi.org/nse/wtk.html) | |154.25 |+0 |
 |[SCAN](https://afx.kwayisi.org/nse/scan.html "WPP ScanGroup Plc") |[WPP ScanGroup Plc](https://afx.kwayisi.org/nse/scan.html) | |1.83 |-0.02 |
-|[WSAB](https://afx.kwayisi.org/nse/wsab.html "WSA Banking Index ETF") |[WSA Banking Index ETF](https://afx.kwayisi.org/nse/wsab.html) | |32.40 | |
+|[WSAB](https://afx.kwayisi.org/nse/wsab.html "WSA Banking Index ETF") |[WSA Banking Index ETF](https://afx.kwayisi.org/nse/wsab.html) | |32.40 |+0 |
