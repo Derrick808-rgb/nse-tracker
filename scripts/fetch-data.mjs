@@ -1,6 +1,7 @@
 // Fetches NSE prices and news and writes prices.txt and news.json.
 // Tries several price sources in order. Run by GitHub Actions on trading days.
 import fs from 'node:fs';
+import https from 'node:https';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const MIN_ROWS = 20;
@@ -13,6 +14,31 @@ async function get(url, ms = 15000) {
   });
   if (!r.ok) throw new Error(url + ' returned ' + r.status);
   return r.text();
+}
+// Forgiving fetch for sites that send odd headers (used for nse.co.ke)
+function getLoose(url, ms = 15000, depth = 0) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      { headers: { 'user-agent': UA, accept: 'text/html,*/*' }, insecureHTTPParser: true, timeout: ms },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && depth < 3) {
+          res.resume();
+          return resolve(getLoose(new URL(res.headers.location, url).href, ms, depth + 1));
+        }
+        if (res.statusCode !== 200) {
+          res.resume();
+          return reject(new Error(url + ' returned ' + res.statusCode));
+        }
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => (body += c));
+        res.on('end', () => resolve(body));
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
 }
 const strip = (s) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").trim();
 const num = (s) => parseFloat(String(s).replace(/,/g, '').replace('+', ''));
@@ -206,25 +232,24 @@ async function fromTradingView() {
   return { rows, nasi: 0 };
 }
 
-// NASI index: try TradingView, then the NSE homepage
+// NASI index from the official NSE website (two pages, forgiving fetch)
 async function getNasi() {
-  try {
-    const r = await fetch('https://scanner.tradingview.com/global/scan', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'user-agent': UA, origin: 'https://www.tradingview.com', referer: 'https://www.tradingview.com/' },
-      body: JSON.stringify({ symbols: { tickers: ['NSEKE:NASI', 'NSEKE:NSEASI', 'NSEKE:ASI'] }, columns: ['name', 'close'] }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const j = await r.json();
-    console.log('NASI TradingView:', r.status, JSON.stringify(j).slice(0, 200));
-    for (const it of j.data || []) if (it.d[1] > 100 && it.d[1] < 600) return it.d[1];
-  } catch (e) { console.log('NASI TradingView failed:', why(e)); }
-  try {
-    const t = strip((await get('https://www.nse.co.ke/', 15000)).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' '));
-    const m = t.match(/N\.A\.S\.I\s*(\d{2,4}\.\d{2})/);
-    console.log('NASI NSE homepage:', m ? m[1] : 'not found');
-    if (m && m[1] > 100 && m[1] < 600) return parseFloat(m[1]);
-  } catch (e) { console.log('NASI NSE homepage failed:', why(e)); }
+  const pages = ['https://www.nse.co.ke/', 'https://www.nse.co.ke/dataservices/market-statistics/'];
+  for (const url of pages) {
+    try {
+      const html = await getLoose(url, 15000);
+      const txt = strip(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')).replace(/\s+/g, ' ');
+      const date = txt.match(/Statistics\s+As\s+of\s+([0-9A-Za-z-]+)/i);
+      const m = txt.match(/(?:N\.A\.S\.I|NSE ALL SHARE INDEX)\s*(\d{2,4}\.\d{2})/i);
+      console.log('NASI', url, '->', m ? m[1] : 'not found', '| stats date:', date ? date[1] : '?', '| page bytes:', html.length);
+      if (m) {
+        const v = parseFloat(m[1]);
+        if (v > 100 && v < 600) return v;
+      }
+    } catch (e) {
+      console.log('NASI', url, 'failed:', why(e));
+    }
+  }
   return 0;
 }
 
@@ -326,7 +351,13 @@ async function main() {
     const seen = new Set(), all = [];
     for (const f of feeds) {
       await sleep(1500);
-      for (const it of parseRss(await get(f))) if (!seen.has(it.title)) { seen.add(it.title); all.push(it); }
+      try {
+        let xml;
+        try { xml = await get(f); } catch (e) { await sleep(6000); xml = await get(f); }
+        for (const it of parseRss(xml)) if (!seen.has(it.title)) { seen.add(it.title); all.push(it); }
+      } catch (e) {
+        console.error('NEWS FEED FAILED:', e.message);
+      }
     }
     all.sort((a, b) => (a.publish_date < b.publish_date ? 1 : -1));
     if (all.length >= 5) { fs.writeFileSync('news.json', JSON.stringify({ results: all.slice(0, 40) })); console.log('News written:', all.length); }
