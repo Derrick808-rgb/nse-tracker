@@ -206,6 +206,28 @@ async function fromTradingView() {
   return { rows, nasi: 0 };
 }
 
+// NASI index: try TradingView, then the NSE homepage
+async function getNasi() {
+  try {
+    const r = await fetch('https://scanner.tradingview.com/global/scan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'user-agent': UA, origin: 'https://www.tradingview.com', referer: 'https://www.tradingview.com/' },
+      body: JSON.stringify({ symbols: { tickers: ['NSEKE:NASI', 'NSEKE:NSEASI', 'NSEKE:ASI'] }, columns: ['name', 'close'] }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const j = await r.json();
+    console.log('NASI TradingView:', r.status, JSON.stringify(j).slice(0, 200));
+    for (const it of j.data || []) if (it.d[1] > 100 && it.d[1] < 600) return it.d[1];
+  } catch (e) { console.log('NASI TradingView failed:', why(e)); }
+  try {
+    const t = strip((await get('https://www.nse.co.ke/', 15000)).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' '));
+    const m = t.match(/N\.A\.S\.I\s*(\d{2,4}\.\d{2})/);
+    console.log('NASI NSE homepage:', m ? m[1] : 'not found');
+    if (m && m[1] > 100 && m[1] < 600) return parseFloat(m[1]);
+  } catch (e) { console.log('NASI NSE homepage failed:', why(e)); }
+  return 0;
+}
+
 // Source 2: myStocks, one page per stock (gives up after 3 failures in a row)
 async function fromMyStocks() {
   const rows = [];
@@ -285,6 +307,7 @@ async function main() {
         console.log(label, 'failed:', why(e));
       }
     }
+    if (rows.length >= MIN_ROWS && !nasi) nasi = await getNasi();
     if (rows.length < MIN_ROWS) {
       await probe();
       throw new Error('Only ' + rows.length + ' price rows found.');
