@@ -1,10 +1,11 @@
 // Fetches NSE prices and news and writes prices.txt and news.json.
-// Prices come from myStocks (end-of-day / delayed). Run by GitHub Actions on trading days.
+// Tries several price sources in order. Run by GitHub Actions on trading days.
 import fs from 'node:fs';
 
-const UA = 'Mozilla/5.0 (compatible; NSETrackerBot/1.0; personal portfolio tracker)';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const MIN_ROWS = 20;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const why = (e) => e.message + ' ' + ((e.cause && (e.cause.code || e.cause.message)) || '');
 async function get(url, ms = 15000) {
   const r = await fetch(url, {
     headers: { 'user-agent': UA, accept: 'text/html,application/xml,*/*' },
@@ -15,6 +16,7 @@ async function get(url, ms = 15000) {
 }
 const strip = (s) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").trim();
 const num = (s) => parseFloat(String(s).replace(/,/g, '').replace('+', ''));
+const commas = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 const STOCKS = {
   ABSA: 'ABSA Bank Kenya Plc',
@@ -161,83 +163,136 @@ function parseRss(xml) {
   return items;
 }
 
+// ---------- PRICE SOURCES (each returns { rows, nasi }) ----------
+
+// Source 1: TradingView public scanner (one request, JSON)
+async function fromTradingView() {
+  const r = await fetch('https://scanner.tradingview.com/kenya/scan', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'user-agent': UA,
+      origin: 'https://www.tradingview.com',
+      referer: 'https://www.tradingview.com/',
+    },
+    body: JSON.stringify({
+      columns: ['name', 'close', 'change_abs', 'volume'],
+      range: [0, 300],
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  console.log('TradingView HTTP status:', r.status);
+  if (!r.ok) throw new Error('TradingView returned ' + r.status);
+  const j = await r.json();
+  const data = j.data || [];
+  const rows = [];
+  for (const item of data) {
+    const [name, close, chg, vol] = item.d;
+    const t = String(name).toUpperCase();
+    if (!STOCKS[t]) continue;
+    if (!(close > 0)) continue;
+    rows.push({
+      t,
+      name: STOCKS[t],
+      vol: vol > 0 ? commas(vol) : '',
+      price: close,
+      chg: typeof chg === 'number' ? Math.round(chg * 100) / 100 : null,
+    });
+  }
+  console.log('TradingView returned', data.length, 'symbols, matched', rows.length);
+  if (!rows.length && data.length) console.log('TradingView sample names:', data.slice(0, 5).map((x) => x.d[0]).join(', '));
+  const order = Object.keys(STOCKS);
+  rows.sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
+  return { rows, nasi: 0 };
+}
+
+// Source 2: myStocks, one page per stock (gives up after 3 failures in a row)
+async function fromMyStocks() {
+  const rows = [];
+  let streak = 0;
+  const deadline = Date.now() + 3 * 60 * 1000;
+  for (const [t, name] of Object.entries(STOCKS)) {
+    if (Date.now() > deadline || streak >= 3) { console.log('Stopping myStocks early'); break; }
+    try {
+      await sleep(1200);
+      const q = parseMy(await get('https://live.mystocks.co.ke/stock=' + t, 8000));
+      streak = 0;
+      if (q) rows.push({ t, name, vol: '', price: q.price, chg: q.chg });
+    } catch (e) {
+      streak++;
+      console.log('myStocks', t, why(e));
+    }
+  }
+  let nasi = 0;
+  if (rows.length >= MIN_ROWS) {
+    try { const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI', 8000)); if (q) nasi = q.price; } catch (e) {}
+  }
+  return { rows, nasi };
+}
+
+// Source 3: afx.kwayisi.org
+async function fromAfx() {
+  const html = await get('https://afx.kwayisi.org/nse/', 12000);
+  return { rows: parsePrices(html), nasi: parseNasi(html) };
+}
+
+// Source 4: reader proxy for afx
+async function fromProxy() {
+  const md = await get('https://r.jina.ai/https://afx.kwayisi.org/nse/', 45000);
+  return { rows: parseMd(md), nasi: parseNasi(md) };
+}
+
+// If everything fails: log which sites GitHub can even reach
+async function probe() {
+  const urls = [
+    'https://www.nse.co.ke/dataservices/market-statistics/',
+    'https://www.nse.co.ke/',
+    'https://www.african-markets.com/en/stock-markets/nse/listed-companies',
+    'https://query1.finance.yahoo.com/v8/finance/chart/SCOM.NR',
+    'https://www.mystocks.co.ke/',
+    'https://afx.kwayisi.org/',
+  ];
+  await Promise.all(urls.map(async (u) => {
+    try {
+      const r = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(12000) });
+      const body = await r.text();
+      console.log('PROBE', u, '->', r.status, body.length + ' bytes |', body.replace(/\s+/g, ' ').slice(0, 120));
+    } catch (e) {
+      console.log('PROBE', u, '-> FAILED', why(e));
+    }
+  }));
+}
+
 async function main() {
   let failed = false;
   try {
     let rows = [];
     let nasi = 0;
-    try {
-      const errs = [];
-      let sample = '';
-      const list = Object.entries(STOCKS);
-      const deadline = Date.now() + 6 * 60 * 1000;
-      let streak = 0;
-      for (const [t, name] of list) {
-        if (Date.now() > deadline || streak >= 15) {
-          console.log('Stopping myStocks early (too slow or blocked)');
-          break;
-        }
-        let done = false;
-        for (let attempt = 0; attempt < 2 && !done; attempt++) {
-          try {
-            await sleep(attempt === 0 ? 1200 : 4000);
-            const h = await get('https://live.mystocks.co.ke/stock=' + t);
-            streak = 0;
-            done = true;
-            const q = parseMy(h);
-            if (!q) {
-              if (!sample) sample = t + ': price marker not found, length ' + h.length;
-            } else {
-              rows.push({ t, name, vol: '', price: q.price, chg: q.chg });
-            }
-          } catch (e) {
-            if (attempt === 1) {
-              streak++;
-              if (errs.length < 6) errs.push(t + ': ' + e.message.replace('https://live.mystocks.co.ke/', '') + ' ' + (e.cause && (e.cause.code || e.cause.message) || ''));
-            }
-          }
-        }
-      }
-      console.log('myStocks quotes read:', rows.length, 'of', list.length);
-      if (errs.length) console.log('Skipped:', errs.join(' | '));
-      if (sample) console.log('Sample:', sample);
-      if (rows.length >= MIN_ROWS) {
-        try {
-          await sleep(1200);
-          const q = parseMy(await get('https://live.mystocks.co.ke/stock=%5ENASI'));
-          if (q) nasi = q.price;
-        } catch (e) {
-          console.log('NASI skipped:', e.message);
-        }
-      }
-    } catch (e) {
-      console.error('myStocks failed:', e.message, e.cause && (e.cause.code || e.cause.message));
-    }
-    if (rows.length < MIN_ROWS) {
-      console.log('Trying afx.kwayisi.org fallback');
+    const sources = [
+      ['TradingView', fromTradingView],
+      ['myStocks', fromMyStocks],
+      ['afx', fromAfx],
+      ['proxy', fromProxy],
+    ];
+    for (const [label, fn] of sources) {
+      if (rows.length >= MIN_ROWS) break;
       try {
-        const html = await get('https://afx.kwayisi.org/nse/');
-        rows = parsePrices(html);
-        nasi = parseNasi(html);
+        const out = await fn();
+        rows = out.rows;
+        nasi = out.nasi || 0;
+        console.log(label, 'rows:', rows.length);
       } catch (e) {
-        console.log('afx direct failed:', e.message);
+        console.log(label, 'failed:', why(e));
       }
     }
     if (rows.length < MIN_ROWS) {
-      console.log('Trying via reader proxy');
-      try {
-        const md = await get('https://r.jina.ai/https://afx.kwayisi.org/nse/', 45000);
-        rows = parseMd(md);
-        nasi = parseNasi(md);
-      } catch (e) {
-        console.log('proxy failed:', e.message);
-      }
+      await probe();
+      throw new Error('Only ' + rows.length + ' price rows found.');
     }
-    if (rows.length < MIN_ROWS) throw new Error('Only ' + rows.length + ' price rows found.');
     fs.writeFileSync('prices.txt', toLines(rows, nasi));
     console.log('Prices written:', rows.length, 'NASI:', nasi);
   } catch (e) {
-    console.error('PRICES FAILED:', e.message, e.cause && (e.cause.code || e.cause.message));
+    console.error('PRICES FAILED:', why(e));
     failed = true;
   }
   try {
