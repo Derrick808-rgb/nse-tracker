@@ -1,4 +1,4 @@
-# Updated 2026-12-09T20:16:57.770Z
+# Updated 2026-12-09T22:01:53.669Z
 |Ticker |Name |Volume |Price |Change |
 | --- | --- | --- | --- | --- |
 |[ABSA](https://afx.kwayisi.org/nse/absa.html "ABSA Bank Kenya Plc") |[ABSA Bank Kenya Plc](https://afx.kwayisi.org/nse/absa.html) |71,111 |30.00 |-0.5 |
