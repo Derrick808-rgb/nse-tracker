@@ -321,5 +321,6 @@ if(pr&&pr.p&&(!fp.value||fp.dataset.auto==="1")){fp.value=pr.p;fp.dataset.auto="
 document.addEventListener("input",function(e){var ff=$("#fF");if(!ff)return;var rt=S.rate||0.0134,id=e.target.id;if(id==="fF"){ff.dataset.man="1";return}if(id==="fQ"||id==="fP"||id==="fT"){var q=parseFloat($("#fQ").value),p=parseFloat($("#fP").value);if(q>0&&p>0&&ff.dataset.man!=="1")ff.value=(q*p*rt).toFixed(2)}});
 render();
 </script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>
