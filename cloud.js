@@ -215,3 +215,15 @@ window.add = function () {
   var a = "display:block;text-align:center;text-decoration:none;margin-top:8px";
   return _add2() + `<div class='card'><b>Open a trading app</b><div class='mute' style='font-size:12px;margin:4px 0'>These open the Play Store. Check the developer name before you install.</div><a class='btn' style='${a}' href='https://play.google.com/store/search?q=Hisa%20invest&c=apps' target='_blank' rel='noopener'>Open Hisa</a><a class='btn' style='${a}' href='https://play.google.com/store/search?q=Dosikaa&c=apps' target='_blank' rel='noopener'>Open Dosikaa</a></div>`;
 };
+
+var _add3 = window.add;
+window.add = function () {
+  function app(pkg) {
+    return "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=" + pkg) + ";end";
+  }
+  return _add3()
+    .replace("https://play.google.com/store/search?q=Hisa%20invest&c=apps", app("co.hisa.global"))
+    .replace("https://play.google.com/store/search?q=Dosikaa&c=apps", app("ke.co.synergy.dosikaa"))
+    .replace("These open the Play Store. Check the developer name before you install.", "Opens the app if it is installed. If not, it takes you to its Play Store page.")
+    .replace(/ target='_blank' rel='noopener'/g, "");
+};
