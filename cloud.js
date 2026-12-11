@@ -202,3 +202,7 @@ onAuthStateChanged(auth, async function (u) {
 });
 window.addEventListener('online', function () { if (user) sync(); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+if (!window.T.some(function (x) { return x[0] === 'DANGREF'; })) {
+  window.T.push(['DANGREF', 'Dangote Refinery GDR', 'Energy']);
+  window.render();
+}
