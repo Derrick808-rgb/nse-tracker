@@ -206,3 +206,7 @@ if (!window.T.some(function (x) { return x[0] === 'DANGREF'; })) {
   window.T.push(['DANGREF', 'Dangote Refinery GDR', 'Energy']);
   window.render();
 }
+var _add = window.add;
+window.add = function () {
+  return _add() + `<div class='card' style='margin-top:14px'><b>Where to buy</b><div class='mute' style='margin:6px 0'>NSE Tracker only records and tracks your shares. It can't buy or sell for you. Buy in a licensed app, then come back and tap Save trade here.</div><div style='padding:8px 0;border-top:1px solid var(--line)'><b>Hisa</b><div class='mute' style='font-size:13px'>Trade NSE and US stocks from your phone, with fractional shares and M-Pesa.</div></div><div style='padding:8px 0;border-top:1px solid var(--line)'><b>Dosikaa</b><div class='mute' style='font-size:13px'>A capital markets industry app backed by the CMA, NSE, CDSC and licensed brokers. You need a CDS account.</div></div><div class='mute' style='font-size:12px;margin-top:6px'>Find them by searching the name in the Play Store. Fees and sign-up steps are shown inside each app. Before you trust any broker or app, confirm it is licensed on the CMA register at licensees.cma.or.ke. Never share your PIN or password with anyone.</div></div>`;
+};
