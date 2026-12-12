@@ -141,3 +141,112 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+
+(function () {
+  var SUSP = ['BAMB', 'CABL', 'TCL'];
+  var WARN = { UMME: 'Concession ended', UCHM: 'In insolvency' };
+  var EXTRA = [
+    ['DNTE', 'Dangote Refinery GDR', 'Energy'],
+    ['HBE', 'Homeboyz Entertainment', 'Commercial & Services'],
+    ['GLD', 'Absa NewGold ETF', 'Exchange Traded Funds'],
+    ['SMWF', 'Satrix MSCI World ETF', 'Exchange Traded Funds'],
+    ['WSAB', 'WSA Banking Index ETF', 'Exchange Traded Funds']
+  ];
+  var ABOUT = 'Each receipt (GDR) represents one ordinary share in Dangote Petroleum Refinery and Petrochemicals, the Lagos refinery. It listed on the NSE in December 2026 at an offer price of KES 53.50. Its price follows the Lagos share price, the exchange rate and local demand, so it can move a lot. A dividend payout of about KES 241 million to Kenyan holders was reported. Check the per-share amount when it is announced.';
+  var FIN = 'No financial history yet because the company listed in 2026. Check the IPO prospectus and the company’s Nigerian Exchange filings.';
+  var idle = null;
+
+  var st = document.createElement('style');
+  st.textContent = '[data-info="DANGREF"]{display:none!important}';
+  document.head.appendChild(st);
+
+  try {
+    EXTRA.forEach(function (e) {
+      if (!window.T.some(function (x) { return x[0] === e[0]; })) window.T.push(e);
+    });
+    if (window.render) window.render();
+  } catch (x) {}
+
+  function load() {
+    fetch('https://raw.githubusercontent.com/Derrick808-rgb/nse-tracker/main/prices.txt?t=' + Date.now())
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var s = {}, n = 0;
+        t.split('\n').forEach(function (l) {
+          if (l.indexOf('|[') !== 0) return;
+          var c = l.split('|');
+          if (c.length < 7) return;
+          var a = c[1].indexOf('['), b = c[1].indexOf(']');
+          if (a < 0 || b < 0) return;
+          var v = parseFloat(String(c[3] || '').replace(/[^0-9.]/g, ''));
+          n++;
+          if (!(v > 0)) s[c[1].slice(a + 1, b)] = 1;
+        });
+        idle = n > 20 ? s : null;
+        queue();
+      })
+      .catch(function () {});
+  }
+  load();
+  setInterval(load, 600000);
+
+  var busy = false;
+  function fix() {
+    busy = false;
+    document.querySelectorAll('.card[data-info]').forEach(function (card) {
+      var code = card.getAttribute('data-info');
+      var label = SUSP.indexOf(code) > -1 ? 'Suspended' : (idle && idle[code] ? 'No trades' : '');
+      if (!label) return;
+      var chip = card.querySelector('.chip');
+      if (chip) {
+        if (chip.textContent !== label) {
+          chip.textContent = label;
+          chip.className = 'chip';
+          chip.style.color = '#8E9692';
+          chip.style.borderColor = 'rgba(255,255,255,.2)';
+        }
+      } else {
+        var right = card.lastElementChild;
+        if (right && right.tagName === 'DIV') {
+          var d = document.createElement('div');
+          d.className = 'chip';
+          d.textContent = label;
+          d.style.cssText = 'color:#8E9692;border-color:rgba(255,255,255,.2)';
+          right.appendChild(d);
+        }
+      }
+      var sv = card.querySelector('svg');
+      if (sv && sv.style.display !== 'none') sv.style.display = 'none';
+    });
+    document.querySelectorAll('.card[data-info],.card[data-co]').forEach(function (card) {
+      var code = card.getAttribute('data-info') || card.getAttribute('data-co');
+      var t = card.querySelector('.tick');
+      if (WARN[code] && t && !card.querySelector('[data-warn]')) {
+        var s = document.createElement('span');
+        s.setAttribute('data-warn', '1');
+        s.textContent = WARN[code];
+        s.style.cssText = 'margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid #E0BD4A;color:#E0BD4A;font-size:11px;font-weight:600;white-space:nowrap';
+        t.insertAdjacentElement('afterend', s);
+      }
+    });
+    document.querySelectorAll('.card').forEach(function (card) {
+      var h = card.querySelector('b');
+      if (!h || !/movers/i.test(h.textContent)) return;
+      card.querySelectorAll('.row').forEach(function (r) {
+        var b = r.querySelector('b');
+        if (!b) return;
+        var c = b.textContent.trim();
+        if ((SUSP.indexOf(c) > -1 || (idle && idle[c])) && r.style.display !== 'none') r.style.display = 'none';
+      });
+    });
+    var ab = document.querySelector('#ab'), h2 = document.querySelector('#sheetBody h2');
+    if (ab && h2 && /^DNTE\b/.test(h2.textContent.trim()) && /not been added/.test(ab.textContent)) {
+      ab.textContent = ABOUT;
+      var f = document.querySelector('#fin');
+      if (f) f.textContent = FIN;
+    }
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
