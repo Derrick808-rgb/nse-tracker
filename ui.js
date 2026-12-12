@@ -73,3 +73,36 @@ nav button.on::before{background:#2EE59D}
     var tc = document.querySelector('meta[name="theme-color"]');
   if (tc) tc.setAttribute('content', '#0D110F');
 })();
+(function () {
+  var RULES = [
+    [/Today’s movers/, 'Last session’s movers'],
+    [/Most traded \(shares today\)/, 'Most traded (last session)'],
+    [/Traded today/, 'Traded last session'],
+    [/Latest prices as of today (\d\d:\d\d) \(live\)\./, 'Last close prices, checked at $1.'],
+    [/^Today (?=[+\-−\d])/, 'Last session '],
+    [/ · today (?=[+\-−\d])/, ' · last session ']
+  ];
+  var busy = false;
+  function closed() {
+    var b = document.querySelector('body > div:first-child');
+    return !!b && /market closed/i.test(b.textContent);
+  }
+  function fix() {
+    busy = false;
+    if (!closed()) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var v = t.nodeValue, o = v;
+      RULES.forEach(function (r) { v = v.replace(r[0], r[1]); });
+      if (v !== o) t.nodeValue = v;
+    });
+  }
+  function queue() {
+    if (busy) return;
+    busy = true;
+    requestAnimationFrame(fix);
+  }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
