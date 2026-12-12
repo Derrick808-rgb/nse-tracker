@@ -70,4 +70,6 @@ nav button.on::before{background:#2EE59D}
   s.id = 'ui-style';
   s.textContent = css;
   document.head.appendChild(s);
+    var tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', '#0D110F');
 })();
