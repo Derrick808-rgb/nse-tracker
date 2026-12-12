@@ -120,3 +120,24 @@ nav button.on::before{background:#2EE59D}
     }
   } catch (x) {}
 })();
+
+(function () {
+  var RULES = [
+    [/ shares · avg KES /, ' shares · avg cost KES '],
+    [/Prices are typed by you for now\./, 'Prices come from the NSE price table and may be delayed. Average cost includes broker fees.']
+  ];
+  var busy = false;
+  function fix() {
+    busy = false;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var v = t.nodeValue, o = v;
+      RULES.forEach(function (r) { v = v.replace(r[0], r[1]); });
+      if (v !== o) t.nodeValue = v;
+    });
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
