@@ -310,6 +310,35 @@ async function probe() {
   }));
 }
 
+// NEW: the first source can miss some tickers (for example new listings).
+// Fill only the missing ones from afx, and keep the first source's prices as they are.
+async function fillMissing(rows) {
+  const have = new Set(rows.map((r) => r.t));
+  const missing = Object.keys(STOCKS).filter((t) => !have.has(t));
+  if (!missing.length) return rows;
+  console.log('Missing from first source:', missing.join(', '));
+  for (const [label, fn] of [['afx', fromAfx], ['proxy', fromProxy]]) {
+    try {
+      const out = await fn();
+      let added = 0;
+      for (const r of out.rows) {
+        if (!have.has(r.t) && STOCKS[r.t]) {
+          rows.push({ ...r, name: STOCKS[r.t] });
+          have.add(r.t);
+          added++;
+        }
+      }
+      console.log(label, 'filled', added, 'missing rows');
+      if (missing.every((t) => have.has(t))) break;
+    } catch (e) {
+      console.log(label, 'fill failed:', why(e));
+    }
+  }
+  const order = Object.keys(STOCKS);
+  rows.sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
+  return rows;
+}
+
 async function main() {
   let failed = false;
   try {
@@ -333,6 +362,7 @@ async function main() {
       }
     }
     if (rows.length >= MIN_ROWS && !nasi) nasi = await getNasi();
+    if (rows.length >= MIN_ROWS) rows = await fillMissing(rows);
     if (rows.length < MIN_ROWS) {
       await probe();
       throw new Error('Only ' + rows.length + ' price rows found.');
