@@ -106,3 +106,17 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var KEY = 'nse_tab';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('nav button');
+    if (b && b.dataset.t) { try { sessionStorage.setItem(KEY, b.dataset.t); } catch (x) {} }
+  });
+  try {
+    var t = sessionStorage.getItem(KEY);
+    if (t && t !== 'pf' && document.querySelector('nav button[data-t="' + t + '"]')) {
+      window.tab = t;
+      window.render();
+    }
+  } catch (x) {}
+})();
