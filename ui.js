@@ -440,3 +440,58 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    WTK: {
+      about: 'A Kenyan tea grower and processor in the western highlands, with Kapchorua Tea as an associate. It is controlled by the UK’s George Williamson and Co. Its financial year ends in March.',
+      fin: [
+        { y: 'FY2026', rev: '3.40B', np: '0.12B', eps: '3.31', dps: '15.00' },
+        { y: 'FY2025', rev: '4.11B', np: '-0.17B (loss)', eps: '-4.38', dps: '5.00' }
+      ],
+      note: 'FY = year to March. Revenue is group sales; profit is profit for the year; B = billion KES (0.12B is KES 120.8 million). 2025 revenue is worked out from the reported 17.2% fall. The FY2026 dividend of 15 is first and final and totals KES 525.3 million, more than the year’s profit, so part came from savings. Reports give the 2025 dividend as 10 or 5 per share, probably because the share count doubled in a bonus issue. I show 5, which matches the KES 175.1 million paid. Profit for the six months to September 2026 was KES 284.1 million, with EPS of 7.97.'
+    },
+    KAPC: {
+      about: 'A Kenyan tea grower in the western highlands, closely linked to Williamson Tea Kenya, which owns part of it. Its financial year ends in March.',
+      fin: [
+        { y: 'FY2026', rev: '1.66B', np: '0.20B', eps: '12.59', dps: '30.00' },
+        { y: 'FY2025', rev: '2.22B', np: '0.18B', eps: '11.58', dps: '12.50' }
+      ],
+      note: 'FY = year to March. Revenue is sales; profit is profit for the year; B = billion KES (0.20B is KES 196.9 million). 2025 revenue is worked out from the reported 25.1% fall. A one-for-one bonus issue doubled the shares to 15.6 million. The 2025 dividend was 25 before the bonus, shown here as 12.50 so it compares with 30. The 2026 dividend totals KES 469.4 million, more than the year’s profit, so part came from savings. Profit for the six months to September 2026 rose 38% to KES 131.2 million.'
+    },
+    EGAD: {
+      about: 'A Kenyan coffee grower whose results depend on world coffee prices and the size of the harvest. It has not paid a dividend in 14 years. Its financial year ends in March.',
+      fin: [
+        { y: 'FY2026', rev: '0.26B', np: '0.03B', eps: '0.86', dps: 'None' },
+        { y: 'FY2025', rev: '-', np: '0.01B', eps: '0.37', dps: 'None' }
+      ],
+      note: 'FY = year to March. Revenue is coffee sales; profit is profit for the year; B = billion KES (0.03B is KES 27.6 million, 0.01B is 11.8 million). Sales volume fell 33% to 264 tonnes in 2026, but profit more than doubled thanks to higher coffee prices. The shares trade rarely, so it can be hard to buy or sell. 2025 revenue left blank because I could not confirm it.'
+    },
+    LIMT: {
+      about: 'A small Kenyan tea grower and processor at Limuru, near Nairobi. It has been losing money because labour costs are high and tea prices are weak. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '0.13B', np: '-0.05B (loss)', eps: '-21.88', dps: 'None' },
+        { y: 'FY2024', rev: '0.14B', np: '-', eps: '-6.34', dps: 'None' }
+      ],
+      note: 'Revenue is sales; profit is loss after tax; B = billion KES (the 2025 loss was KES 52.5 million). It issued three profit warnings in a row before the 2025 results. In the first half of 2026 revenue rose 23% to 69.9 million and the pre-tax loss narrowed slightly to 21.1 million. The shares trade very rarely (about KES 0.55 million a month), so it can be hard to sell. 2024 profit left blank because I could not confirm it.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
