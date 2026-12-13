@@ -249,3 +249,22 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+
+(function () {
+  var HIDE = ['GLD', 'SMWF', 'WSAB'];
+  var busy = false;
+  function fix() {
+    busy = false;
+    document.querySelectorAll('.card').forEach(function (card) {
+      var h = card.querySelector('b');
+      if (!h || !/movers/i.test(h.textContent)) return;
+      card.querySelectorAll('.row').forEach(function (r) {
+        var b = r.querySelector('b');
+        if (b && HIDE.indexOf(b.textContent.trim()) > -1 && r.style.display !== 'none') r.style.display = 'none';
+      });
+    });
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
