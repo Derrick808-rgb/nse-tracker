@@ -387,3 +387,56 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+
+(function () {
+  var s = document.createElement('style');
+  s.textContent = '.seg:has([data-th]){display:none}label:has(+ .seg [data-th]){display:none}';
+  document.head.appendChild(s);
+})();
+(function () {
+  var CO = {
+    CARB: {
+      about: 'A Kenyan maker of carbon dioxide gas for drinks, food and industry, selling across East and Southern Africa. It also holds a portfolio of shares, so part of its profit comes from investment gains. Its financial year ends in July.',
+      fin: [
+        { y: 'FY2026', rev: '2.11B', np: '1.13B', eps: '4.42', dps: '2.00' },
+        { y: 'FY2025', rev: '2.10B', np: '1.00B', eps: '3.94', dps: '2.00' }
+      ],
+      note: 'FY = year to July. Revenue is turnover; profit is profit after tax; B = billion KES. The final dividend is the only one each year. The record date for the FY2026 dividend was 27 November 2026, so new buyers do not get it. Gains on its share investments more than doubled to 266 million in 2026 and drove much of the profit rise, and such gains can reverse. Price competition is holding back sales growth.'
+    },
+    BOC: {
+      about: 'The Kenyan arm of the Linde group, making industrial and medical gases. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '1.43B', np: '0.31B', eps: '16.08', dps: '12.85' },
+        { y: 'FY2024', rev: '1.20B', np: '0.21B', eps: '10.84', dps: '8.65' }
+      ],
+      note: 'Revenue is group revenue; profit is profit after tax; B = billion KES (0.31B is KES 314.0 million). The FY2025 dividend is 2.50 interim plus 10.35 final, the largest in the company’s history. A 4.00 interim dividend was declared in August 2026. The shares trade rarely, so it can be hard to buy or sell.'
+    },
+    PORT: {
+      about: 'A Kenyan cement maker with a plant at Athi River, near Nairobi. It owns a lot of land, and changes in the value of that land can swing its profit. Its financial year ends in June.',
+      fin: [
+        { y: 'FY2026', rev: '9.07B', np: '1.58B', eps: '17.55', dps: 'None' },
+        { y: 'FY2025', rev: '7.08B', np: '5.02B', eps: '55.82', dps: '1.25' }
+      ],
+      note: 'FY = year to June. Revenue is sales; profit is profit after tax; B = billion KES. 2025 figures are the restated ones in the 2026 results (the first 2025 report gave 5.53B and EPS 61.39). Profit fell 69% even though sales rose 28%, because gains from revaluing investment property fell from 3.90B to 1.91B. Profit before tax was 1.88B, about the same as those property gains, so the cement business itself roughly broke even. No dividend for 2026, to save cash for expansion. The 2025 dividend of 1.25 was a recommended first and final payment.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
