@@ -495,3 +495,66 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    NSE: {
+      about: 'The company that runs the Nairobi Securities Exchange, where shares, bonds, REITs and ETFs trade. It earns mostly from fees on trading, so its profit rises and falls with how busy the market is. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '1.09B', np: '0.27B', eps: '1.04', dps: '1.00' },
+        { y: 'FY2024', rev: '0.83B', np: '0.12B', eps: '0.45', dps: '0.32' }
+      ],
+      note: 'Revenue is total income; profit is profit after tax; B = billion KES (0.27B is KES 272.2 million, 0.12B is 116.3 million). The 2025 dividend of 1.00 is 0.73 ordinary plus 0.27 special, so the special part may not repeat. Profit more than doubled because trading was very busy in 2025 (the NSE 20 index rose 56%), and a quieter market would cut it. One news site gave the 2024 dividend as 0.30, but the company says 0.32.'
+    },
+    XPRS: {
+      about: 'A very small Kenyan company that used to do clearing and warehousing and is now moving into property development. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '21.3M', np: '-125.0M (loss)', eps: '-2.62', dps: 'None' },
+        { y: 'FY2024', rev: '26.4M', np: '-107.9M (loss)', eps: '-2.26', dps: 'None' }
+      ],
+      note: 'M = million KES. Revenue is sales; profit is loss after tax. This is the 12th loss-making year in a row (the last full-year profit was in 2013). Revenue fell because three big warehouse customers left. A later report suggests a one-off gain produced a profit (EPS 5.08), but I could not confirm which period, so treat it with care. The shares trade very rarely (about KES 1.5 million a month). No dividend for 2025 or 2024.'
+    },
+    CRWN: {
+      about: 'A Kenyan paint maker selling paints, undercoats and wall care products. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '15.99B', np: '0.95B', eps: '6.66', dps: '3.00' },
+        { y: 'FY2024', rev: '13.45B', np: '0.54B', eps: '3.82', dps: '3.00' }
+      ],
+      note: 'Revenue is sales; profit is profit for the year; B = billion KES (0.95B is KES 948.1 million). The dividend is first and final, and the FY2025 one was paid around 31 August 2026. No dividend was paid for 2023, when it made a loss. Profit for the first half of 2026 rose 11% to 486 million, with EPS of 3.41, and no interim dividend was declared.'
+    },
+    SCAN: {
+      about: 'The Kenyan arm of the WPP advertising group, running advertising and media-buying businesses. It lost key clients and advertising spending fell. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '2.04B', np: '-0.71B (loss)', eps: '-1.61', dps: 'None' },
+        { y: 'FY2024', rev: '2.44B', np: '-0.51B (loss)', eps: '-1.17', dps: 'None' }
+      ],
+      note: 'Revenue is group revenue; profit is loss after tax; B = billion KES (the 2025 loss was 714 million). Revenue fell 16% after it lost key clients. No dividend for 2025 or 2024. Its parent, WPP, also cut its own 2025 dividend by 62%.'
+    },
+    SGL: {
+      about: 'The publisher of The Standard newspaper, with TV and radio stations including Radio Maisha and Spice FM. Falling advertising and print sales have hurt it for years. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '1.49B', np: '-0.59B (loss)', eps: '-6.25', dps: 'None' },
+        { y: 'FY2024', rev: '1.84B', np: '-1.10B (loss)', eps: '-12.50', dps: 'None' }
+      ],
+      note: 'Revenue is sales; profit is loss after tax; B = billion KES (the 2025 loss was 592 million). 2025 revenue is worked out from the reported fall of about 346 million. The loss narrowed because costs were cut by 843 million, including layoffs. Some sources give 2024 EPS as -13.46. A KSh 1.5 billion rights issue was planned. No dividend for 2025 or 2024. The shares trade rarely.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
