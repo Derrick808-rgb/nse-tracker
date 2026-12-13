@@ -70,7 +70,7 @@ nav button.on::before{background:#2EE59D}
   s.id = 'ui-style';
   s.textContent = css;
   document.head.appendChild(s);
-    var tc = document.querySelector('meta[name="theme-color"]');
+  var tc = document.querySelector('meta[name="theme-color"]');
   if (tc) tc.setAttribute('content', '#0D110F');
 })();
 (function () {
@@ -120,7 +120,6 @@ nav button.on::before{background:#2EE59D}
     }
   } catch (x) {}
 })();
-
 (function () {
   var RULES = [
     [/ shares · avg KES /, ' shares · avg cost KES '],
@@ -141,7 +140,6 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
-
 (function () {
   var SUSP = ['BAMB', 'CABL', 'TCL'];
   var WARN = { UMME: 'Concession ended', UCHM: 'In insolvency' };
@@ -152,7 +150,7 @@ nav button.on::before{background:#2EE59D}
     ['SMWF', 'Satrix MSCI World ETF', 'Exchange Traded Funds'],
     ['WSAB', 'WSA Banking Index ETF', 'Exchange Traded Funds']
   ];
-  var ABOUT = 'Each receipt (GDR) represents one ordinary share in Dangote Petroleum Refinery and Petrochemicals, the Lagos refinery. It listed on the NSE in December 2026 at an offer price of KES 53.50. Its price follows the Lagos share price, the exchange rate and local demand, so it can move a lot. A dividend payout of about KES 241 million to Kenyan holders was reported. Check the per-share amount when it is announced.';
+  var ABOUT = 'Each receipt (GDR) represents one ordinary share in Dangote Petroleum Refinery and Petrochemicals, the Lagos refinery. It listed on the NSE in December 2026 at an offer price of KES 53.50. Its price follows the Lagos share price, the exchange rate and local demand, so it can move a lot. An interim dividend of 16 naira (about KES 1.53) per share was declared. Check with your broker for the payment date.';
   var FIN = 'No financial history yet because the company listed in 2026. Check the IPO prospectus and the company’s Nigerian Exchange filings.';
   var idle = null;
 
@@ -182,6 +180,7 @@ nav button.on::before{background:#2EE59D}
           n++;
           if (!(v > 0)) s[c[1].slice(a + 1, b)] = 1;
         });
+        delete s.DNTE;
         idle = n > 20 ? s : null;
         queue();
       })
