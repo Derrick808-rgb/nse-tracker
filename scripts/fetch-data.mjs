@@ -289,6 +289,19 @@ async function fromProxy() {
   return { rows: parseMd(md), nasi: parseNasi(md) };
 }
 
+// Last resort for one ticker: Mansa Markets (end-of-day price)
+async function fromMansa(t) {
+  const html = await get('https://www.mansamarkets.com/kenya/' + t.toLowerCase(), 10000);
+  const txt = strip(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')).replace(/\s+/g, ' ');
+  const p = txt.match(/KSh\s*([\d,]+(?:\.\d+)?)\s*[▼▲]/);
+  if (!p) return null;
+  const price = num(p[1]);
+  if (!(price > 0)) return null;
+  const c = txt.match(/([-−+]?\d+(?:\.\d+)?)\s*KSh today/);
+  const chg = c ? num(c[1].replace('−', '-')) : NaN;
+  return { t, vol: '', price, chg: isNaN(chg) ? null : chg };
+}
+
 // If everything fails: log which sites GitHub can even reach
 async function probe() {
   const urls = [
@@ -310,30 +323,60 @@ async function probe() {
   }));
 }
 
-// NEW: the first source can miss some tickers (for example new listings).
-// Fill only the missing ones from afx, and keep the first source's prices as they are.
+// The first source can miss some tickers (for example new listings).
+// Fill only the missing ones, and keep the first source's prices as they are.
 async function fillMissing(rows) {
   const have = new Set(rows.map((r) => r.t));
-  const missing = Object.keys(STOCKS).filter((t) => !have.has(t));
+  let missing = Object.keys(STOCKS).filter((t) => !have.has(t));
   if (!missing.length) return rows;
   console.log('Missing from first source:', missing.join(', '));
-  for (const [label, fn] of [['afx', fromAfx], ['proxy', fromProxy]]) {
+  const add = (r, label) => {
+    if (r && !have.has(r.t) && STOCKS[r.t]) {
+      rows.push({ ...r, name: STOCKS[r.t] });
+      have.add(r.t);
+      console.log(label, 'filled', r.t, r.price);
+    }
+  };
+
+  // 1) afx (may be blocked from GitHub)
+  try {
+    const out = await fromAfx();
+    out.rows.forEach((r) => add(r, 'afx'));
+  } catch (e) {
+    console.log('afx fill failed:', why(e));
+  }
+  missing = missing.filter((t) => !have.has(t));
+
+  // 2) myStocks, one page per missing ticker (stops after 3 failures in a row)
+  let streak = 0;
+  for (const t of missing) {
+    if (streak >= 3) { console.log('Stopping myStocks fill early'); break; }
     try {
-      const out = await fn();
-      let added = 0;
-      for (const r of out.rows) {
-        if (!have.has(r.t) && STOCKS[r.t]) {
-          rows.push({ ...r, name: STOCKS[r.t] });
-          have.add(r.t);
-          added++;
-        }
-      }
-      console.log(label, 'filled', added, 'missing rows');
-      if (missing.every((t) => have.has(t))) break;
+      await sleep(1000);
+      const q = parseMy(await get('https://live.mystocks.co.ke/stock=' + t, 8000));
+      streak = 0;
+      if (q) add({ t, vol: '', price: q.price, chg: q.chg }, 'myStocks');
+      else console.log('myStocks', t, 'no price on page');
     } catch (e) {
-      console.log(label, 'fill failed:', why(e));
+      streak++;
+      console.log('myStocks', t, why(e));
     }
   }
+  missing = missing.filter((t) => !have.has(t));
+
+  // 3) Mansa Markets, Dangote only
+  if (missing.includes('DNTE')) {
+    try {
+      const q = await fromMansa('DNTE');
+      if (q) add(q, 'Mansa');
+      else console.log('Mansa DNTE: no price found');
+    } catch (e) {
+      console.log('Mansa DNTE failed:', why(e));
+    }
+  }
+  missing = missing.filter((t) => !have.has(t));
+  if (missing.length) console.log('Still missing:', missing.join(', '));
+
   const order = Object.keys(STOCKS);
   rows.sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
   return rows;
