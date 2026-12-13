@@ -268,3 +268,122 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+
+(function () {
+  var CO = {
+    KPC: {
+      about: 'Kenya’s fuel pipeline operator, moving petroleum from Mombasa to inland depots and neighbouring countries. The government sold 65% in an IPO and the company listed on the NSE on 10 March 2026. Uganda holds about 21%. Its financial year ends in June.',
+      fin: [
+        { y: 'FY2026', rev: '42.98B', np: '11.58B', eps: '0.64', dps: '0.32' },
+        { y: 'FY2025', rev: '39.50B', np: '10.24B', eps: '-', dps: '-' }
+      ],
+      note: 'FY = year to June. Revenue is total revenue; profit is profit for the year; B = billion KES. FY2026 is its first full year as a listed company. The 0.32 dividend is first and final and equals 50% of profit. The record date has passed, so new buyers do not get it. 2025 EPS and dividend left blank because the results sheet had no comparable figure.'
+    },
+    HFCB: {
+      about: 'A Kenyan bank formerly known as HF Group and Housing Finance, known for home loans. It also runs a bancassurance business. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '6.17B', np: '1.42B', eps: '0.75', dps: '-' },
+        { y: 'FY2024', rev: '4.17B', np: '0.52B', eps: '0.90', dps: '-' }
+      ],
+      note: 'Revenue is total operating income; profit is profit after tax; B = billion KES. Profit almost tripled in 2025, but EPS fell because the 2024 rights issue added shares. One news report gave 2024 profit as 1.01B, while the company results say 524.7M. Dividend left blank because I could not confirm one. Half-year profit to June 2026 rose 60% to 998M.'
+    },
+    FMLY: {
+      about: 'A Kenyan bank with a large branch network serving individuals, small businesses and companies. It listed on the NSE on 23 June 2026. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '20.0B', np: '5.37B', eps: '3.93', dps: '1.20' },
+        { y: 'FY2024', rev: '14.6B', np: '3.46B', eps: '2.65', dps: '-' }
+      ],
+      note: 'Revenue is total operating income; profit is profit after tax; B = billion KES. Sources round 2025 profit to 5.37B, 5.38B or 5.4B. The 2025 dividend of 1.20 was about 41% of profit. 2024 dividend left blank because I could not confirm it. Half-year profit to June 2026 rose 62% to 3.7B.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
+(function () {
+  var CO = {
+    NMG: {
+      about: 'East Africa’s largest media group, with newspapers, TV and radio in Kenya, Uganda and Tanzania, and a growing digital business. Print sales keep shrinking. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '6.04B', np: '-0.31B (loss)', eps: '-1.8', dps: 'None' },
+        { y: 'FY2024', rev: '6.23B', np: '-0.25B (loss)', eps: '-1.5', dps: 'None' }
+      ],
+      note: 'Revenue is turnover; profit is loss after tax; B = billion KES (the 2025 loss was 308.6 million). This is its third loss in a row. The board paid no dividend for 2025 or 2024. Print revenue keeps falling while digital revenue grew 5%. A change of ownership was reported in 2026.'
+    },
+    CGEN: {
+      about: 'A Kenyan group that sells motorcycles, tractors, vehicles and machinery, with more than half of its sales now in Uganda and Tanzania. It owns about 29% of Watu Credit, which lends to boda boda riders. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '25.34B', np: '2.45B', eps: '30.50', dps: '3.42' },
+        { y: 'FY2024', rev: '-', np: '0.53B', eps: '6.46', dps: '0.80' }
+      ],
+      note: 'Revenue is group turnover (up 21% in 2025); profit is profit after tax; B = billion KES. The 2025 dividend is 0.30 interim plus 3.12 final. More than half of 2025 pre-tax profit (1.69B of 2.93B) came from its share of Watu Credit, which is privately held and does not publish its own results. A 1.00 interim dividend was declared in August 2026. 2024 revenue left blank because I could not confirm it.'
+    },
+    CTUM: {
+      about: 'An investment holding company that owns stakes in businesses and also develops property, including the Two Rivers area in Nairobi. In 2026 it cleared all its company-level debt and sold its remaining stake in Sidian Bank. Its financial year ends in March.',
+      fin: [
+        { y: 'FY2026', rev: '-', np: '0.74B', eps: '2.02', dps: '0.78' },
+        { y: 'FY2025', rev: '-', np: '0.81B', eps: '2.05', dps: '0.32' }
+      ],
+      note: 'FY = year to March. Profit is group profit after tax; B = billion KES. An investment company does not report sales in the usual way, so revenue is blank. The FY2026 dividend of 0.78 is 0.42 ordinary plus 0.36 special (paid from selling investments), and it needs shareholder approval. The company on its own earned 1.02B, while the group figure is lower because of losses at the Two Rivers projects. One source gives FY2026 EPS as 1.99, but most say 2.02.'
+    },
+    LBTY: {
+      about: 'The holding company of Heritage Insurance (general insurance) and Liberty Life Assurance in Kenya, part of Standard Bank Group. It sold its Tanzania business in 2025. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '11.88B', np: '0.49B', eps: '0.85', dps: '0.50' },
+        { y: 'FY2024', rev: '10.95B', np: '1.40B', eps: '2.59', dps: '-' }
+      ],
+      note: 'Revenue is insurance revenue; profit is total earnings after tax, including the sold Tanzania business; B = billion KES (0.49B is KES 487 million). Profit fell 65% because of high claims and lower investment income. The 2025 dividend of 0.50 was recommended and needs shareholder approval. Sources disagree on the 2024 dividend (0.50 in the 2025 results sheet, but 1.00 plus a 0.60 special elsewhere), so it is left blank.'
+    },
+    SLAM: {
+      about: 'The Kenyan insurer formerly called Sanlam Kenya, now part of the Sanlam and Allianz joint venture. It has life insurance, general insurance and asset management businesses. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '4.41B', np: '0.83B', eps: '2.01', dps: 'None' },
+        { y: 'FY2024', rev: '4.56B', np: '1.06B', eps: '6.67', dps: 'None' }
+      ],
+      note: 'Revenue is insurance revenue; profit is profit after tax for shareholders; B = billion KES. EPS fell mostly because a rights issue grew the number of shares from 144 million to 543 million (weighted). Diluted EPS for 2025 was 1.52. No dividend for 2025 or 2024, as the board is keeping money for capital. Another news site reported different profit figures, so I used the company’s own press release.'
+    },
+    BKG: {
+      about: 'The holding company of Bank of Kigali in Rwanda, plus insurance and other businesses. It is listed in both Kigali and Nairobi, and reports in Rwandan francs. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '24.8B', np: '9.7B', eps: '10.42', dps: '4.69' },
+        { y: 'FY2024', rev: '24.1B', np: '8.5B', eps: '9.14', dps: '2.74' }
+      ],
+      note: 'The bank reports in Rwandan francs, so these are converted to shillings. Revenue is total operating income and profit is net income, both in the company’s own shilling conversion; B = billion KES. EPS and dividend are my conversion at year-end rates (11.3 francs per shilling for 2025, 10.7 for 2024). Original figures: 2025 profit RWF 110.1B, EPS RWF 117.8, dividend RWF 53.04 (11.2 interim plus 41.84 final). The payout was raised from 30% to 45% of profit. Currency moves can change these numbers.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
