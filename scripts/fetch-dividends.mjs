@@ -1,5 +1,5 @@
 // Builds dividends.json from the myStocks NSE dividend calendar.
-// If the page looks different from what we expect, it leaves dividends.json unchanged.
+// If the page cannot be fetched or looks different, it leaves dividends.json unchanged.
 import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
@@ -8,6 +8,8 @@ const MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Se
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (m, d, y) => y + '-' + pad(MON[m]) + '-' + pad(d);
 const days = (a, b) => (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const why = (e) => e.message + ' ' + ((e.cause && (e.cause.code || e.cause.message)) || '');
 
 // Dividends the calendar page does not list (added by hand). Each one is skipped once the page has it.
 const MANUAL = [
@@ -27,6 +29,23 @@ function flatten(html) {
     .replace(/&nbsp;/g, ' ')
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, ' ');
+}
+
+// Tries each address up to 3 times, with a short wait between rounds.
+async function getPage() {
+  for (let round = 1; round <= 3; round++) {
+    for (const u of URLS) {
+      try {
+        const r = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10000) });
+        if (!r.ok) throw new Error(u + ' returned ' + r.status);
+        return { url: u, text: flatten(await r.text()) };
+      } catch (e) {
+        console.log('Dividends: try', round, u, 'failed:', why(e));
+      }
+    }
+    if (round < 3) await sleep(5000);
+  }
+  return null;
 }
 
 // Dates on the page are headings, with the events of that date listed after each one.
@@ -66,19 +85,10 @@ function buyBy(bc) {
 }
 
 async function main() {
-  let text = '';
-  for (const u of URLS) {
-    try {
-      const r = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
-      if (!r.ok) throw new Error(u + ' returned ' + r.status);
-      text = flatten(await r.text());
-      console.log('Dividends: fetched', u, text.length, 'chars');
-      break;
-    } catch (e) {
-      console.log('Dividends:', u, 'failed:', e.message);
-    }
-  }
-  if (!text) { console.log('Dividends: no page, leaving dividends.json unchanged'); return; }
+  const page = await getPage();
+  if (!page) { console.log('Dividends: could not fetch the page, leaving dividends.json unchanged'); return; }
+  const text = page.text;
+  console.log('Dividends: fetched', page.url, text.length, 'chars');
 
   const { events, recs } = parse(text);
   console.log('Dividends: parsed', events, 'events and', recs.length, 'dividends');
