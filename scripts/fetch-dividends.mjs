@@ -9,6 +9,16 @@ const pad = (n) => String(n).padStart(2, '0');
 const iso = (m, d, y) => y + '-' + pad(MON[m]) + '-' + pad(d);
 const days = (a, b) => (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5;
 
+// Dividends the calendar page does not list (added by hand). Each one is skipped once the page has it.
+const MANUAL = [
+  { t: 'KPC', dps: 0.32, type: 'Final', bc: '2026-11-30', pay: '2027-01-08' },
+];
+// Payment dates the page does not show yet, keyed by company code and dividend per share.
+const PAYS = {
+  'KPLC|1.2': '2026-12-31',
+  'KEGN|0.75': '2027-01-21',
+};
+
 function flatten(html) {
   return html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
@@ -76,6 +86,14 @@ async function main() {
     console.log('Dividends: page looks different from expected, leaving dividends.json unchanged');
     console.log('Dividends sample:', text.slice(0, 400));
     return;
+  }
+
+  for (const m of MANUAL) {
+    if (!recs.some((r) => r.t === m.t && r.dps === m.dps)) recs.push({ ...m });
+  }
+  for (const r of recs) {
+    const p = PAYS[r.t + '|' + r.dps];
+    if (!r.pay && p) r.pay = p;
   }
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' });
