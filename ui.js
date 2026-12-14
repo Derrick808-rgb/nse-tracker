@@ -718,3 +718,68 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+
+(function () {
+  var CO = {
+    OCH: {
+      about: 'A Kenyan group formerly called Dunlop Kenya. It makes and sells products for home restoration, building and construction. Its financial year ends in February.',
+      fin: [
+        { y: 'FY2026', rev: '428.8M', np: '10.4M', eps: '0.06', dps: '-' },
+        { y: 'FY2025', rev: '457.2M', np: '17.6M', eps: '0.25', dps: 'None' }
+      ],
+      note: 'FY = year to February; M = million KES. Revenue is group revenue; profit is group profit after tax, before the share that belongs to minority owners. That share took 8.2M in 2026, so shareholders earned much less, which is why EPS is only 0.06. No dividend was declared for FY2025 or for the half year to August 2025. I could not confirm a final dividend for FY2026, so it is blank. The shares trade very rarely.'
+    },
+    KURV: {
+      about: 'A Nairobi company that offers Sharia-compliant (Islamic) investments, mainly in farming. It holds a 45-year lease on 51,700 hectares of land in Tana River County, but it has not yet made revenue from it.',
+      fin: [
+        { y: 'FY2022', rev: '-', np: '-', eps: '-3.81', dps: 'None' },
+        { y: 'FY2021', rev: '-', np: '-', eps: '-19.65', dps: 'None' }
+      ],
+      note: 'These are the latest annual figures I could find, and they are old. The company is not yet earning revenue. In 2022 it had total assets of KES 552 million but equity of only 49.0 million. It has only about 102,000 shares, and the price shown can go many days without a trade, so you may not be able to buy or sell. No dividend in the years I found. I could not find results for 2023, 2024 or 2025.'
+    },
+    SKL: {
+      about: 'A Kenyan maker of corrugated cartons and packaging for flowers, fruit and vegetables, medicines and consumer goods. It listed on the NSE’s SME segment on 24 July 2025. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '-', np: '4.1M', eps: '0.08', dps: 'None' },
+        { y: 'FY2024', rev: '309.9M', np: '10.2M', eps: '0.20', dps: '-' }
+      ],
+      note: 'M = million KES. Revenue is sales; profit is profit for the year. Profit fell 59% in 2025 because of higher borrowing costs and costs at its new Kisaju plant. 2025 EPS is worked out from the profit and its 50.5 million shares. 2025 revenue left blank because I could not confirm it (the first half was 158.7M, down 6%). It listed by introduction on the SME segment, so few shares trade and the price can swing a lot.'
+    },
+    NBV: {
+      about: 'A Kenyan group with divisions in aviation services, truck maintenance, vehicle sales and trading (it used to sell shoes under the KShoes brand). Its financial year ends in March.',
+      fin: [
+        { y: 'FY2026', rev: '208.3M', np: '-164.7M (loss)', eps: '-', dps: 'None' },
+        { y: 'FY2025', rev: '508.0M', np: '32.2M', eps: '-', dps: '-' }
+      ],
+      note: 'FY = year to March; M = million KES. Revenue is group revenue; profit is group profit or loss after tax. The 2026 loss came mostly from the vehicle division (a loss of 162.6M, with revenue down 68%). The aviation division did best, with revenue up 18% to 69.9M and a profit before tax of 27.8M. The trading division had no revenue while it restructures. The board did not recommend a dividend for 2026. EPS left blank because I could not confirm it.'
+    },
+    HBE: {
+      about: 'A Kenyan events and entertainment company that began as a DJ agency in 1995 and also runs Homeboyz Radio 103.5 FM. It is listed on the NSE’s growth segment. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '-', np: '29.0M', eps: '-', dps: '-' },
+        { y: 'FY2024', rev: '-', np: '25.3M', eps: '-', dps: '-' }
+      ],
+      note: 'M = million KES. Profit is profit after tax. Revenue, EPS and dividends are left blank because I could not confirm them. Profit rose 14.3% in 2025 even though administrative costs rose 24%. In the first half of 2026 the loss widened about fourfold as revenue fell 38%, with an operating loss of 42.5M, so 2026 looks much weaker. The shares trade very rarely.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    if (!d.fin || !d.fin.length) { fn.textContent = d.note; return; }
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
