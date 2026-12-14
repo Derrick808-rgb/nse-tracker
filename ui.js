@@ -558,3 +558,65 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    TPSE: {
+      about: 'The parent of Serena Hotels, which runs hotels, lodges and resorts in East Africa, Southern Africa and South Asia. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '-', np: '0.79B', eps: '2.77', dps: '0.35' },
+        { y: 'FY2024', rev: '10.19B', np: '1.32B', eps: '4.54', dps: '0.35' }
+      ],
+      note: 'Profit is profit after tax; B = billion KES (0.79B is KES 787.2 million). 2025 revenue left blank because I could not confirm it. Profit fell 40% in 2025 because the big foreign exchange gain of 2024 did not repeat. The hotels made a small loss in the first half and recovered in the busy second half. The 0.35 dividend is first and final. The FY2025 record date was 26 June 2026 and it was paid on 30 July 2026, so the next one is due around mid-2027.'
+    },
+    UMME: {
+      about: 'Used to run Uganda’s electricity distribution network under a 20-year concession that ended on 31 March 2025. It is listed in Nairobi but reports in Ugandan shillings. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '530B', np: '-224B (loss)', eps: '-137.7', dps: '-' },
+        { y: 'FY2024', rev: '2,315B', np: '-511B (loss)', eps: '-314.4', dps: '-' }
+      ],
+      note: 'All figures are in Ugandan shillings (UGX), not Kenyan shillings; B = billion UGX. 2025 covers only three months of operations, because the concession ended on 31 March. Both years show losses because of concession-end accounting charges. In July 2025 it paid an interim dividend of UGX 222 per share (about US$100 million), which returned part of the buyout money the government owed it. This is not a regular dividend, and no final dividend was paid for 2025. The dividend is left blank here so the yield box does not mix currencies. Your app shows the share price in Kenyan shillings.'
+    },
+    UCHM: {
+      about: 'A Kenyan supermarket chain that has been in a court-supervised debt restructuring since 2020. It now earns mostly rent from tenants such as China Square, plus a small amount of retail and wholesale supply. Its financial year ends in June.',
+      fin: [
+        { y: 'FY2025', rev: '123.0M', np: '8.7M', eps: '0.02', dps: 'None' },
+        { y: 'FY2024', rev: '65.4M', np: '-167.8M (loss)', eps: '-0.46', dps: 'None' }
+      ],
+      note: 'M = million KES. Revenue is sales; profit is profit for the year. The 2025 profit is tiny and came mostly from rent and one-off income, not from selling groceries. The company was technically insolvent by KES 7.05 billion at June 2025, meaning its debts are far bigger than its assets. One summary gives 2025 EPS as 0.03, but the figures work out to 0.02. The restructuring plan ran to June 2026, and I could not find results for the year to June 2026. The share price has risen far more than the business has improved. No dividend.'
+    },
+    SMER: {
+      about: 'Used to sell tyres and now earns its money from renting out investment property, including Sameer Business Park on Mombasa Road. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '432M', np: '274.3M', eps: '0.99', dps: 'None' },
+        { y: 'FY2024', rev: '389.5M', np: '259.9M', eps: '0.93', dps: 'None' }
+      ],
+      note: 'M = million KES. Revenue is rental and other income; profit is profit after tax. 2025 revenue is worked out from the reported 11% rise on 2024. Profit includes foreign exchange gains and a share of profit from an associate, so it is not all rent. The board paid no dividend for 2025 or 2024 and is keeping the money. Profit for the six months to June 2026 rose 19.8% to 103.9M, while revenue fell to 205.8M.'
+    },
+    EVRD: {
+      about: 'A Kenyan consumer goods firm that sold batteries, torches and lighting. Its battery business closed, and it has been moving into solar products and consumer lending. It has lost money for years.',
+      fin: [
+        { y: 'Latest', rev: '10.8M', np: '-39.0M (loss)', eps: '-0.19', dps: 'None' }
+      ],
+      note: 'M = million KES. These are the latest figures I could find (revenue 10.8M, loss 39M, loss per share 0.19), but the report did not say which period they cover, so treat them as unconfirmed. I could not find audited full-year results for 2024 or 2025. Ownership changed in 2023, when Dubai-based InvestAfrica bought the 35% stake of East Africa Batteries. No dividend has been paid in recent years.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
