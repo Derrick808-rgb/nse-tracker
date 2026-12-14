@@ -668,3 +668,53 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    HAFR: {
+      about: 'A Kenyan property developer that sells plots and homes, including at the Migaa Golf Estate. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '508.7M', np: '117.9M', eps: '0.11', dps: 'None' },
+        { y: 'FY2024', rev: '781.9M', np: '133.5M', eps: '0.13', dps: 'None' }
+      ],
+      note: 'M = million KES. Revenue is sales; profit is group profit for the year, before the share that belongs to minority owners. The profit that belongs to Home Afrika shareholders was 43.3M in 2025 and 53.0M in 2024. Revenue fell 35%, but costs fell more, so margins improved. One summary gives 2025 EPS as 0.08 and others as 0.11; I used 0.11, which matches the profit and share count. The company still has negative equity (its debts were about KES 2.1 billion more than its assets at June 2025), very little cash, and heavy loans, so it depends on selling plots to survive. No dividend. First-half 2026 EPS was 0.26, on revenue down 8.6% to 328.5M.'
+    },
+    LKL: {
+      about: 'A Kenyan publisher of school textbooks and other books, mostly for the school curriculum. Its financial year ends in June.',
+      fin: [
+        { y: 'FY2026', rev: '-', np: '-0.95B (loss)', eps: '-', dps: 'None' },
+        { y: 'FY2025', rev: '-', np: '-0.26B (loss)', eps: '-', dps: 'None' }
+      ],
+      note: 'FY = year to June. Profit is loss after tax; B = billion KES (the FY2026 loss was 949.7 million, and FY2025 was 261.4 million). Revenue rose 21% in FY2026, but the loss grew because of curriculum-related impairment charges (writing down the value of books and materials) and higher costs. Revenue and EPS left blank because I could not confirm them. The first half of FY2026 showed a much smaller loss, so most of the full-year loss came later. No dividend. The shares trade very rarely (about KES 0.9 million a month), so it can be hard to buy or sell.'
+    },
+    CABL: {
+      about: 'A cable and wire maker in Kenya. It is under administration and trading in its shares has been suspended since June 2025.',
+      fin: [],
+      note: 'I found no recent results to show. The price in the app is the last traded price. It does not mean you can sell. Check the NSE’s notices for the latest status before you act.'
+    },
+    TCL: {
+      about: 'An infrastructure and investment group in Kenya. It is in receivership and trading in its shares has been suspended since June 2025.',
+      fin: [],
+      note: 'I found no recent results to show. The price in the app is the last traded price. It does not mean you can sell. Check the NSE’s notices for the latest status before you act.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    if (!d.fin || !d.fin.length) { fn.textContent = d.note; return; }
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
