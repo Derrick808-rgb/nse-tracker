@@ -620,3 +620,51 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    GLD: {
+      about: 'An exchange-traded fund (ETF) from Absa that gives you exposure to the international gold price, so its value moves with gold and the dollar. It is a fund, not a company, so it has no profit or dividend figures. It listed on the NSE in 2016.',
+      fin: [],
+      note: 'Because gold is priced in US dollars, a stronger or weaker shilling also moves this fund’s price in shillings. Gold pays no income, so do not expect dividends. Funds like this charge a yearly fee, so check it with your broker.'
+    },
+    SMWF: {
+      about: 'The Satrix MSCI World ETF follows the MSCI World Index, which covers large and mid-size companies across developed countries. It invests in the iShares Core MSCI World ETF, and you trade it in Kenyan shillings on the NSE. It listed on the NSE on 16 July 2025.',
+      fin: [],
+      note: 'It is a fund, so it has no company profit figures. The targeted yearly fee is 0.35%. It does not pay dividends, because income is reinvested. Because it holds foreign shares, its price moves with world stock markets and the dollar. The issuer rates its risk as aggressive.'
+    },
+    WSAB: {
+      about: 'An exchange-traded fund listed on the NSE. I could not confirm what it follows, so read its factsheet or ask your broker before you buy.',
+      fin: [],
+      note: 'It is a fund, not a company, so it has no profit or dividend figures here. Funds can charge a yearly fee, and their price can move on its own, so check the latest price with your broker.'
+    },
+    ALP: {
+      about: 'A real estate investment trust (REIT) that owns modern warehouses and logistics parks at Tatu City and Tilisi in Kenya. It is the first US dollar REIT on the NSE and listed on 11 March 2026. It is a fund, so it has no profit figures like a company.',
+      fin: [],
+      note: 'Units are priced in US dollars, so the price shown in this app is in dollars, not shillings. An income REIT must pay out at least 80% of distributable income. The first distribution was US$930,434 (about KES 120.5 million), with record date 18 November 2026 and payment on 27 November 2026, so new buyers do not get it. It plans to move to quarterly payouts. Payouts are taxed at 5% withholding tax. REIT units like this are aimed at professional investors, with a minimum investment of KES 5 million, so most small investors cannot buy them.'
+    },
+    LAPR: {
+      about: 'A mixed commercial property REIT run by Sterling REIT Asset Management, with the Co-operative Bank of Kenya as trustee. It listed on 22 March 2023 at KES 20 a unit, on a restricted segment for professional investors.',
+      fin: [],
+      note: 'It is a fund, so there are no company profit figures. Its 2024 annual report shows a net asset value of KES 17.82 a unit and a total 2024 distribution of KES 0.82 a unit. It trades rarely, so the price shown may be old. Units are aimed at professional investors.'
+    },
+    TRFC: {
+      about: 'The TRIFIC green income REIT, backed by rent from the North Tower in the Two Rivers International Finance and Innovation Centre, a special economic zone in Nairobi owned by Centum. It is US dollar-denominated and listed on the NSE on 29 June 2026.',
+      fin: [],
+      note: 'Units are priced in US dollars, so the price shown in this app is in dollars, not shillings. Minimum investment lots are US$1,000 (about KES 129,000), lower than other REITs. It is a fund, so it has no company profit figures. Rent from the fully occupied North Tower backs its payouts.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    if (!d.fin || !d.fin.length) { fn.textContent = d.note; return; }
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
