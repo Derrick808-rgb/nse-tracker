@@ -822,3 +822,58 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    EVRD: {
+      about: 'A Kenyan consumer goods firm that sold batteries, torches and lighting. Its battery business collapsed, and it has been moving into solar products and consumer lending. It has lost money for years. Its financial year ends in September.',
+      fin: [
+        { y: 'FY2023', rev: '16.8M', np: '-43.8M (loss)', eps: '-0.21', dps: 'None' },
+        { y: 'FY2022', rev: '82.6M', np: '-50.8M (loss)', eps: '-', dps: 'None' }
+      ],
+      note: 'FY = year to September; M = million KES. These are the latest full-year results I could find (to September 2023). Revenue fell about 80% in 2023 after the battery business closed. FY2022 revenue is worked out from that reported fall, and the FY2022 loss comes from a news report. The half-year to March 2024 had revenue of only 4.5M. I could not find results for FY2024 or FY2025, so today’s picture may be different. No dividend for years.'
+    },
+    LKL: {
+      about: 'A Kenyan publisher of school textbooks and other books, mostly for the school curriculum. Its financial year ends in June.',
+      fin: [
+        { y: 'FY2026', rev: '811.0M', np: '-949.7M (loss)', eps: '-3.49', dps: 'None' },
+        { y: 'FY2025', rev: '672M', np: '-261.4M (loss)', eps: '-', dps: 'None' }
+      ],
+      note: 'FY = year to June; M = million KES. Revenue rose 21% in FY2026, but a 518M write-down of old-curriculum books and materials (the 8-4-4 system ended) pushed the loss up. Without those charges it would have made an operating profit of about 16M. Shareholders’ equity turned negative at about -1.03 billion, meaning liabilities now exceed assets. No dividend was declared. FY2025 EPS left blank because I could not confirm it. The shares trade very rarely (about KES 0.94 million a month), so it can be hard to buy or sell.'
+    },
+    FTGH: {
+      about: 'A diversified Kenyan manufacturer and distributor of plastics, packaging, consumer goods and household items (Flame Tree Group). It reports that it recycled about 1,353 tonnes of plastic in 2025. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '4.23B', np: '-15.9M (loss)', eps: '-0.09', dps: 'None' },
+        { y: 'FY2024', rev: '-', np: '-', eps: '-', dps: '-' }
+      ],
+      note: 'B = billion KES; M = million KES. Trade sales rose 2% in 2025. The loss was 15.9M, against a normalised loss of 91.7M in 2024. The 2024 reported result included one-off insurance income, so the two years are not directly comparable, and I left the 2024 cells blank. Gross margin improved to 38% from 35%, and EBITDA rose 18% to 384.5M. The board did not recommend a dividend for 2025. Net assets rose 25% to 1.53 billion, partly from a 344.8M property revaluation. The shares trade rarely (about KES 1.5 million a month).'
+    },
+    HBE: {
+      about: 'A Kenyan events and entertainment company that began as a DJ agency in 1995 and also runs Homeboyz Radio 103.5 FM. It is listed on the NSE’s growth segment. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '386.3M', np: '29.0M', eps: '0.46', dps: '-' },
+        { y: 'FY2024', rev: '-', np: '25.3M', eps: '0.40', dps: '-' }
+      ],
+      note: 'M = million KES. Profit rose 14.3% in 2025 even though administrative costs rose 24%. Reports differ on whether the 29.0M is before or after tax. Equity doubled to 56.6M, but operating cash flow fell 63% to 14.5M. In the first half of 2026, revenue fell 38% and the operating loss grew to 42.5M, so 2026 looks much weaker. I could not confirm a dividend. The shares trade very rarely.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h || /Loading/.test(ab.textContent)) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || ab.textContent === d.about) return;
+    ab.textContent = d.about;
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
