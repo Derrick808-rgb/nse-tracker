@@ -783,3 +783,42 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   queue();
 })();
+(function () {
+  var CO = {
+    FTGH: {
+      about: 'A diversified Kenyan manufacturing and recycling group (Flame Tree Group). It reports that it recycled about 1,353 tonnes of plastic in 2025. Its financial year ends in December.',
+      fin: [
+        { y: 'FY2025', rev: '4.23B', np: '-', eps: '-0.09', dps: '-' }
+      ],
+      note: 'B = billion KES. Revenue is trade sales, which rose 2% in 2025. The company made a loss for the year (loss per share 0.09). In the first half of 2025, revenue was 1.84B and the loss was 76.4M, smaller than the 90.6M loss a year earlier. I could not confirm the full-year loss amount or any dividend, so they are blank. The shares trade rarely (about KES 1.5 million a month), so it can be hard to buy or sell.'
+    },
+    AMAC: {
+      about: 'Formerly Kenya Orchards, which made bottled and tinned fruit and vegetable products. Africa Mega Agriculture Centre bought about 84% of it in 2024, and it took its new name in December 2024. It now deals in agricultural products such as coffee, tea, avocados, herbs and fish.',
+      fin: [
+        { y: 'FY2023', rev: '70.6M', np: '1.8M', eps: '0.13', dps: '-' },
+        { y: 'FY2022', rev: '51.5M', np: '1.9M', eps: '0.15', dps: '-' }
+      ],
+      note: 'M = million KES. These are the latest annual figures I could find, and they are from before the 2024 takeover, so they do not show the new business. I could not find results for 2024 or 2025, and I could not confirm any dividend. Because the buyer holds about 84% of the shares, very few shares trade (often a few hundred a day), so the price can jump or fall sharply on tiny trades. It may be hard to buy or sell.'
+    }
+  };
+  var busy = false;
+  function fix() {
+    busy = false;
+    var ab = document.querySelector('#ab'), fn = document.querySelector('#fin'), h = document.querySelector('#sheetBody h2');
+    if (!ab || !fn || !h) return;
+    var m = h.textContent.trim().match(/^([A-Z0-9-]+)/);
+    var d = m && CO[m[1]];
+    if (!d || !/not been added/.test(ab.textContent)) return;
+    ab.textContent = d.about;
+    if (!d.fin || !d.fin.length) { fn.textContent = d.note; return; }
+    var g = 'display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .8fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px';
+    var rows = d.fin.map(function (r) {
+      return "<div style='" + g + ";color:var(--ink)'><span>" + r.y + '</span><span>' + r.rev + '</span><span>' + r.np + '</span><span>' + r.eps + '</span><span>' + r.dps + '</span></div>';
+    }).join('');
+    fn.innerHTML = "<div style='" + g + ";color:var(--mute)'><span>Year</span><span>Revenue</span><span>Profit</span><span>EPS</span><span>Dividend</span></div>" + rows + "<p class='mute' style='font-size:12px'>" + d.note + '</p>';
+    if (window.ratios) window.ratios(m[1], d);
+  }
+  function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  queue();
+})();
