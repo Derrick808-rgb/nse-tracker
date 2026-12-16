@@ -1,5 +1,5 @@
 (function(){
-var DV={};
+var DV={},view='main';
 function redo(){var sh=$('#sheet');if(tab==='pf'&&!(sh&&sh.classList.contains('show')))render()}
 function ld(t){
 if(DV[t])return;DV[t]={w:1};
@@ -17,6 +17,9 @@ if(u)return{v:u.dps,y:'declared'};
 return null;
 }
 function val(o){var p=S.prices[o.t];return p&&p.p?o.q*p.p:o.c}
+function seg(){
+return '<div class="seg"><button data-pv="main" class="'+(view==='main'?'on':'')+'">Overview</button><button data-pv="ins" class="'+(view==='ins'?'on':'')+'">Insights</button></div>';
+}
 function divCard(H){
 var tax=(S.dtax||5)/100,gross=0,value=0,loading=false,miss=[],rows='';
 H.list.forEach(function(o){
@@ -50,11 +53,13 @@ window.pf=function(){
 var h=origPf(),H=holdings();
 if(!H.list.length)return h;
 H.list.forEach(function(o){ld(o.t)});
-var add=perfCard(H)+divCard(H);
-var m="<div class='card'><b>Where your money is</b>",i=h.indexOf(m);
-if(i<0)i=h.indexOf('<h2>Your trades</h2>');
-if(i<0)return h+add;
-return h.slice(0,i)+add+h.slice(i);
+if(view==='ins')return '<h1>My portfolio</h1>'+seg()+perfCard(H)+divCard(H);
+var i=h.indexOf('</h1>');
+return i>-1?h.slice(0,i+5)+seg()+h.slice(i+5):seg()+h;
 };
+document.addEventListener('click',function(e){
+var b=e.target.closest('[data-pv]');
+if(b){view=b.dataset.pv;render()}
+});
 render();
 })();
