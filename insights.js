@@ -1,5 +1,7 @@
 (function(){
 var DV={},view='main';
+var FEE=2.1; // selling fee estimate in %, same default as the app
+var BIG=40;  // warn when one holding is above this % of the portfolio
 function redo(){var sh=$('#sheet');if(tab==='pf'&&!(sh&&sh.classList.contains('show')))render()}
 function ld(t){
 if(DV[t])return;DV[t]={w:1};
@@ -19,6 +21,17 @@ return null;
 function val(o){var p=S.prices[o.t];return p&&p.p?o.q*p.p:o.c}
 function seg(){
 return '<div class="seg"><button data-pv="main" class="'+(view==='main'?'on':'')+'">Overview</button><button data-pv="ins" class="'+(view==='ins'?'on':'')+'">Insights</button></div>';
+}
+function sumCard(H){
+var cost=0,value=0;
+H.list.forEach(function(o){cost+=o.c;value+=val(o)});
+if(!cost)return '';
+var pl=value-cost,pct=pl/cost*100,cls=pl>=0?'up':'down';
+return '<div class="card"><b>Portfolio summary</b>'
++'<div class="row" style="margin-top:8px"><span class="mute">Value now</span><b>KES '+f(value)+'</b></div>'
++'<div class="row" style="margin-top:4px"><span class="mute">Total invested</span><span>KES '+f(cost)+'</span></div>'
++'<div class="row" style="margin-top:4px"><span class="mute">Profit or loss</span><b class="'+cls+'">'+(pl>=0?'+':'')+f(pl)+' ('+pc(pct)+')</b></div>'
++'<div class="mute" style="font-size:12px;margin-top:6px">Price movement only, before selling fees. Dividends are not included.</div></div>';
 }
 function divCard(H){
 var tax=(S.dtax||5)/100,gross=0,value=0,loading=false,miss=[],rows='';
@@ -48,12 +61,36 @@ var k=Math.min(2,Math.floor(L.length/2));
 function li(a){return a.map(function(x){return '<div class="row" style="padding:4px 0"><span><b>'+x.t+'</b> <span class="mute">'+name(x.t)+'</span></span><span class="'+(x.pl>=0?'up':'down')+'">'+(x.amt>=0?'+':'')+f(x.amt)+' ('+pc(x.pl)+')</span></div>'}).join('')}
 return '<div class="card"><b>Best and worst performers</b><div class="mute" style="margin-top:6px">Best</div>'+li(L.slice(0,k))+'<div class="mute" style="margin-top:6px">Worst</div>'+li(L.slice(-k).reverse())+'<div class="mute" style="font-size:12px;margin-top:6px">Profit or loss since you bought, price only.</div></div>';
 }
+function beCard(H){
+var rows='';
+H.list.forEach(function(o){
+var p=S.prices[o.t];
+if(!p||!p.p||!(o.q>0)||!(o.c>0))return;
+var be=o.c/(o.q*(1-FEE/100)),gap=(p.p-be)/be*100;
+rows+='<div class="row" style="padding:4px 0"><span><b>'+o.t+'</b> <span class="mute">needs KES '+f(be)+'</span></span><span class="'+(gap>=0?'up':'down')+'">now '+f(p.p)+' ('+pc(gap)+')</span></div>';
+});
+if(!rows)return '';
+return '<div class="card"><b>Break-even prices</b><div class="mute" style="font-size:12px;margin-top:4px">The price each share must reach for you to sell and get back what you paid, after a '+FEE+'% selling fee.</div><div style="margin-top:6px">'+rows+'</div><div class="mute" style="font-size:12px;margin-top:6px">Green means you are above break-even, red means below. An estimate: your broker\'s real fees may differ.</div></div>';
+}
+function concCard(H){
+var L=H.list.map(function(o){return{t:o.t,v:val(o)}}),total=0;
+L.forEach(function(x){total+=x.v});
+if(L.length<2||!total)return '';
+L.sort(function(a,b){return b.v-a.v});
+var rows=L.map(function(x){
+var w=x.v/total*100;
+return '<div style="padding:5px 0"><div class="row"><b>'+x.t+'</b><span>'+w.toFixed(1)+'%</span></div><div style="height:6px;border-radius:3px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:3px;width:'+Math.min(100,w).toFixed(1)+'%;background:'+(w>BIG?'#ff8a6b':'#3ddc97')+'"></div></div></div>';
+}).join('');
+var top=L[0],tw=top.v/total*100;
+var warn=tw>BIG?'<div style="font-size:13px;margin-top:6px;color:#ff8a6b">'+top.t+' is '+tw.toFixed(0)+'% of your portfolio. If it drops, your whole portfolio feels it. Spreading across more companies lowers that risk.</div>':'<div class="mute" style="font-size:12px;margin-top:6px">No single company is above '+BIG+'% of your portfolio. Good spread.</div>';
+return '<div class="card"><b>Concentration</b><div class="mute" style="font-size:12px;margin-top:4px">How your money is split across companies</div><div style="margin-top:6px">'+rows+'</div>'+warn+'</div>';
+}
 var origPf=window.pf;
 window.pf=function(){
 var h=origPf(),H=holdings();
 if(!H.list.length)return h;
 H.list.forEach(function(o){ld(o.t)});
-if(view==='ins')return '<h1>My portfolio</h1>'+seg()+perfCard(H)+divCard(H);
+if(view==='ins')return '<h1>My portfolio</h1>'+seg()+sumCard(H)+perfCard(H)+beCard(H)+concCard(H)+divCard(H);
 var i=h.indexOf('</h1>');
 return i>-1?h.slice(0,i+5)+seg()+h.slice(i+5):seg()+h;
 };
