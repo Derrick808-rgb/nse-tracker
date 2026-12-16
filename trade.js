@@ -1,6 +1,14 @@
 (function(){
+var css=[
+'.sheet.full{align-items:stretch}',
+'.sheet.full>div{max-width:none;max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:0}',
+'.sbar{position:sticky;bottom:0;margin:16px -18px 0;background:#101a14;border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));z-index:7}',
+'.sbar>div{display:flex;gap:8px}',
+'html[data-theme="light"] .sbar{background:#fff}',
+'@media (prefers-color-scheme:light){html:not([data-theme="dark"]) .sbar{background:#fff}}'
+].join('');
 var st=document.createElement('style');
-st.textContent='.sheet.full{align-items:stretch}.sheet.full>div{max-width:none;max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:96px}.sbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:7}.sbar>div{max-width:560px;margin:0 auto;display:flex;gap:8px}';
+st.textContent=css;
 document.head.appendChild(st);
 var sh=document.getElementById('sheet');
 if(sh)new MutationObserver(function(){if(!sh.classList.contains('show')&&sh.classList.contains('full'))sh.classList.remove('full')}).observe(sh,{attributes:true,attributeFilter:['class']});
