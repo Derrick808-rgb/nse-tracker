@@ -4,7 +4,7 @@ var st=document.createElement('style');
 st.textContent='.sheet.full{align-items:stretch}.sheet.full>div{max-width:none;max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}';
 document.head.appendChild(st);
 var sh=document.getElementById('sheet');
-if(sh)new MutationObserver(function(){if(!sh.classList.contains('show'))sh.classList.remove('full')}).observe(sh,{attributes:true,attributeFilter:['class']});
+if(sh)new MutationObserver(function(){if(!sh.classList.contains('show')&&sh.classList.contains('full'))sh.classList.remove('full')}).observe(sh,{attributes:true,attributeFilter:['class']});
 ['openPrice','openCo'].forEach(function(n){
 var o=window[n];
 if(o)window[n]=function(){sh.classList.remove('full');return o.apply(this,arguments)};
