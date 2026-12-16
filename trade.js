@@ -1,5 +1,14 @@
 (function(){
 var ctab='ov';
+var st=document.createElement('style');
+st.textContent='.sheet.full{align-items:stretch}.sheet.full>div{max-width:none;max-height:none;height:100%;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}';
+document.head.appendChild(st);
+var sh=document.getElementById('sheet');
+if(sh)new MutationObserver(function(){if(!sh.classList.contains('show'))sh.classList.remove('full')}).observe(sh,{attributes:true,attributeFilter:['class']});
+['openPrice','openCo'].forEach(function(n){
+var o=window[n];
+if(o)window[n]=function(){sh.classList.remove('full');return o.apply(this,arguments)};
+});
 var oi=window.openInfo;
 function applySec(){
 var b=document.getElementById('sheetBody');
@@ -14,7 +23,9 @@ x.className=x.dataset.ct===ctab?'on':'';
 window.openInfo=function(t){
 oi(t);
 try{
+sh.classList.add('full');
 var b=document.getElementById('sheetBody');
+b.insertAdjacentHTML('afterbegin','<div style="margin-bottom:10px"><button class="ghost" id="sc">← Back</button></div>');
 function tag(h,s){
 h.setAttribute('data-sec',s);
 var n=h.nextElementSibling;
@@ -32,14 +43,15 @@ rt.setAttribute('data-sec','ov');
 rt.insertAdjacentHTML('beforebegin','<div class="seg" style="margin:12px 0 8px"><button data-ct="ov">Overview</button><button data-ct="fi">Financials</button><button data-ct="nw">News</button></div>');
 }
 applySec();
-var sc=document.getElementById('sc');
-if(sc&&sc.parentNode){
+var bt=[].filter.call(b.querySelectorAll('#sc'),function(x){return x.textContent.trim()==='Close'})[0];
+if(bt&&bt.parentNode){
 var h=holdings().list.filter(function(o){return o.t===t})[0];
-sc.parentNode.insertAdjacentHTML('beforebegin','<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-qt="buy" data-qc="'+t+'" style="flex:1">Buy</button>'+(h?'<button class="btn" data-qt="sell" data-qc="'+t+'" style="flex:1;background:var(--down)">Sell</button>':'')+'</div>');
+bt.parentNode.insertAdjacentHTML('beforebegin','<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-qt="buy" data-qc="'+t+'" style="flex:1">Buy</button>'+(h?'<button class="btn" data-qt="sell" data-qc="'+t+'" style="flex:1;background:var(--down)">Sell</button>':'')+'</div>');
 }
 }catch(e){}
 };
 function openTrade(side,t){
+sh.classList.remove('full');
 var h=holdings().list.filter(function(o){return o.t===t})[0],pr=S.prices[t],cur=pr&&pr.p?pr.p:'',rate=S.rate||0.0134;
 $('#sheetBody').innerHTML='<h2 style="margin-top:0">'+(side==='buy'?'Buy':'Sell')+' '+t+' <span class="mute">'+name(t)+'</span></h2>'
 +(side==='sell'?'<div class="mute">You hold '+(h?fq(h.q):0)+' shares.</div>':'')
