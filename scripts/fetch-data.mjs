@@ -410,8 +410,14 @@ async function main() {
       await probe();
       throw new Error('Only ' + rows.length + ' price rows found.');
     }
-    fs.writeFileSync('prices.txt', toLines(rows, nasi));
-    console.log('Prices written:', rows.length, 'NASI:', nasi);
+    const next = toLines(rows, nasi);
+    let same = false;
+    try {
+      const body = (t) => t.split('\n').slice(1).join('\n'); // ignore the "# Updated" time line
+      same = body(fs.readFileSync('prices.txt', 'utf8')) === body(next);
+    } catch (e) { /* no old file yet */ }
+    if (same) console.log('Prices unchanged, keeping the old file so no new commit is made');
+    else { fs.writeFileSync('prices.txt', next); console.log('Prices written:', rows.length, 'NASI:', nasi); }
   } catch (e) {
     console.error('PRICES FAILED:', why(e));
     failed = true;
