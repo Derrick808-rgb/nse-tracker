@@ -21,7 +21,7 @@ const LS = localStorage;
 const KEYS = ['trades','divs','alerts','watch','goal','snaps','nasi','seenDiv','rate','dtax','tr','taxY'];
 const q = function (s) { return document.querySelector(s); };
 const esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-let user = null, ready = false, syncing = false, skipped = false, status = '', timer = null, lastJson = '';
+let user = null, authReady = false, ready = false, syncing = false, skipped = false, status = '', timer = null, lastJson = '';
 const _save = window.save, _st = window.st, _pf = window.pf;
 
 function pack() { var o = {}; KEYS.forEach(function (k) { if (window.S[k] !== undefined) o[k] = window.S[k]; }); return o; }
@@ -155,6 +155,7 @@ async function emailAuth(create) {
   catch (x) { say(human(x)); }
 }
 function accountCard() {
+  if (!authReady) return "<div class='card'><b>Account</b><div class='mute' style='font-size:12px;margin:4px 0'>Checking your account...</div></div>";
   if (user) return "<div class='card'><b>Account</b><div class='mute' style='font-size:12px;margin:4px 0'>Signed in as " + esc2(user.email || 'your Google account') + "</div><div class='mute' style='font-size:12px' id='cl-status'>" + esc2(status) + "</div><div style='display:flex;gap:8px;margin-top:10px'><button class='ghost' id='cl-sync' style='flex:1'>Sync now</button><button class='ghost' id='cl-out' style='flex:1'>Sign out</button></div></div>";
   return "<div class='card'><b>Account</b><div class='mute' style='font-size:12px;margin:4px 0 10px'>Sign in to save your trades online so you do not lose them if your phone is lost or reset.</div><button class='btn' id='cl-open'>Sign in or create account</button></div>";
 }
@@ -196,10 +197,11 @@ document.addEventListener('click', async function (e) {
 });
 
 onAuthStateChanged(auth, async function (u) {
-  user = u; ready = false;
+  user = u; ready = false; authReady = true;
   if (u) { hideOv(); await sync(); } else { showOv(); }
   window.render();
 });
+setTimeout(function () { if (!authReady) { authReady = true; window.render(); } }, 6000);
 window.addEventListener('online', function () { if (user) sync(); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
 if (!window.T.some(function (x) { return x[0] === 'DANGREF'; })) {
