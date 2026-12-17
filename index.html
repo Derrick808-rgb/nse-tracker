@@ -89,9 +89,12 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
     var mins = (o.hour % 24) * 60 + o.minute;
     var isTrading = trading(today);
 
-    if (isTrading && mins >= 540 && mins < 900) {
+    // NSE closes at 4:00pm from Monday 4 January 2027 (3:00pm before that)
+    var late = o.year > 2027 || (o.year === 2027 && (o.month > 1 || o.day >= 4));
+    var closeMin = late ? 960 : 900;
+    if (isTrading && mins >= 540 && mins < closeMin) {
       bar.style.background = '#16a34a';
-      bar.textContent = '● Market open · closes 3:00pm';
+      bar.textContent = '● Market open · closes ' + (late ? '4:00pm' : '3:00pm');
       return;
     }
 
