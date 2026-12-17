@@ -276,3 +276,24 @@ nav button.on::before{background:#2EE59D}
   document.head.appendChild(s);
 })();
 
+
+(function () {
+  // The Trade tab is gone: buying and selling now happen from a company page in Market.
+  function tidy() {
+    var b = document.querySelector('nav button[data-t="add"]');
+    if (b) b.remove();
+    [].forEach.call(document.querySelectorAll('.card.empty'), function (c) {
+      if (c.textContent.indexOf('tap Add trade') > -1) {
+        c.textContent = 'No shares yet. After you buy on your broker’s app, open the company in Market and tap Buy to record it here.';
+      }
+    });
+  }
+  var busy = false;
+  function queue() {
+    if (busy) return;
+    busy = true;
+    requestAnimationFrame(function () { busy = false; tidy(); });
+  }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  tidy();
+})();
