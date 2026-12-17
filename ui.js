@@ -297,3 +297,47 @@ nav button.on::before{background:#2EE59D}
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
   tidy();
 })();
+
+(function () {
+  // Buy/Sell screen: live total including broker fees and taxes.
+  function money(n) {
+    return 'KES ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function num(id) {
+    var e = document.getElementById(id);
+    return e ? parseFloat(e.value) : NaN;
+  }
+  function update() {
+    var box = document.getElementById('qTot'), s = document.getElementById('qSave');
+    if (!box || !s) return;
+    var q = num('qQ'), p = num('qP'), fe = num('qF') || 0, sell = s.getAttribute('data-s') === 'sell';
+    if (!(q > 0) || !(p > 0)) {
+      box.innerHTML = '<div class="mute">Enter the number of shares and the price to see your total.</div>';
+      return;
+    }
+    var gross = q * p, total = sell ? gross - fe : gross + fe;
+    box.innerHTML =
+      '<div class="row"><span class="mute">' + (sell ? 'Value of shares sold' : 'Value of shares') + '</span><span>' + money(gross) + '</span></div>' +
+      '<div class="row" style="margin-top:4px"><span class="mute">Broker fees and taxes</span><span>' + (sell ? '- ' : '+ ') + money(fe) + '</span></div>' +
+      '<div class="row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><b>' + (sell ? 'You receive' : 'Total to pay') + '</b><b style="font-size:18px">' + money(total) + '</b></div>';
+  }
+  function ensure() {
+    var er = document.getElementById('qErr');
+    if (er && !document.getElementById('qTot')) {
+      er.insertAdjacentHTML('afterend', '<div class="card" id="qTot" style="margin:12px 0 0"></div>');
+      update();
+    }
+  }
+  var busy = false;
+  function queue() {
+    if (busy) return;
+    busy = true;
+    requestAnimationFrame(function () { busy = false; ensure(); });
+  }
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  // run after the app has filled in the estimated fee
+  document.addEventListener('input', function (e) {
+    if (/^q[QPF]$/.test(e.target.id || '')) setTimeout(update, 0);
+  });
+  ensure();
+})();
