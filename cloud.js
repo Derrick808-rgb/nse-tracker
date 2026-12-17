@@ -18,7 +18,8 @@ try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabMana
 catch (e) { db = getFirestore(app); }
 
 const LS = localStorage;
-const KEYS = ['trades','divs','alerts','watch','goal','snaps','nasi','seenDiv','rate','dtax','tr','taxY'];
+const KEYS = ['trades','divs','alerts','watch','goal','seenDiv','rate','dtax','tr','taxY','del'];
+const ID_KEYS = ['trades','divs','alerts'];
 const q = function (s) { return document.querySelector(s); };
 const esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
 let user = null, authReady = false, ready = false, syncing = false, skipped = false, status = '', timer = null, lastJson = '';
@@ -30,31 +31,63 @@ function hhmm() { return new Date().toLocaleTimeString('en-KE', { hour: '2-digit
 function note(t) { status = t; var e = q('#cl-status'); if (e) e.textContent = t; }
 function say(t, ok) { var e = q('#cl-err'); if (e) { e.textContent = t; e.style.color = ok ? 'var(--up)' : 'var(--down)'; } }
 
+// Deleted items are remembered ("tombstones") so a sync cannot bring them back.
+var tomb = {}, prevIds = {};
+function normDel(d) {
+  var o = {}, cut = Date.now() - 180 * 86400000;
+  ID_KEYS.forEach(function (k) {
+    o[k] = {};
+    var src = (d && d[k]) || {};
+    Object.keys(src).forEach(function (id) { if (src[id] > cut) o[k][id] = src[id]; });
+  });
+  return o;
+}
+function idsOf(S) {
+  var o = {};
+  ID_KEYS.forEach(function (k) { o[k] = {}; (S[k] || []).forEach(function (x) { o[k][x.id] = 1; }); });
+  return o;
+}
+function resetTrack() { tomb = normDel(window.S.del); window.S.del = tomb; prevIds = idsOf(window.S); }
+function track() {
+  var S = window.S, now = Date.now(), cur = idsOf(S);
+  tomb = normDel(Object.assign({}, S.del, tomb));
+  ID_KEYS.forEach(function (k) {
+    Object.keys(prevIds[k] || {}).forEach(function (id) { if (!cur[k][id]) tomb[k][id] = now; });
+    Object.keys(cur[k]).forEach(function (id) { delete tomb[k][id]; });
+  });
+  S.del = tomb;
+  prevIds = cur;
+}
+
 function merge(a, b) {
-  var o = Object.assign({}, b);
-  ['trades','divs','alerts'].forEach(function (k) {
+  var o = Object.assign({}, b), del = normDel(b.del), ad = normDel(a.del);
+  ID_KEYS.forEach(function (k) {
+    Object.keys(ad[k]).forEach(function (id) { del[k][id] = Math.max(del[k][id] || 0, ad[k][id]); });
+  });
+  ID_KEYS.forEach(function (k) {
     var m = {};
     (b[k] || []).forEach(function (x) { m[x.id] = x; });
     (a[k] || []).forEach(function (x) { if (!m[x.id]) m[x.id] = x; });
-    o[k] = Object.keys(m).map(function (i) { return m[i]; });
+    o[k] = Object.keys(m).filter(function (i) { return !del[k][i]; }).map(function (i) { return m[i]; });
   });
+  o.del = del;
   o.watch = Array.from(new Set((b.watch || []).concat(a.watch || [])));
   o.seenDiv = Array.from(new Set((b.seenDiv || []).concat(a.seenDiv || [])));
-  o.snaps = Object.assign({}, a.snaps || {}, b.snaps || {});
-  o.nasi = Object.assign({}, a.nasi || {}, b.nasi || {});
   ['goal','rate','dtax','tr','taxY'].forEach(function (k) { if (!(k in o) && k in a) o[k] = a[k]; });
   return o;
 }
 function apply(d) {
   KEYS.forEach(function (k) { if (k in d) window.S[k] = d[k]; else delete window.S[k]; });
   if (!window.S.trades) window.S.trades = [];
+  resetTrack();
   _save();
   lastJson = JSON.stringify(pack());
 }
 function backupLocal(uid) { try { LS.setItem('nse1_bak_' + uid, JSON.stringify(window.S)); } catch (e) {} }
-function clearLocal() { KEYS.forEach(function (k) { delete window.S[k]; }); window.S.trades = []; _save(); lastJson = ''; }
+function clearLocal() { KEYS.forEach(function (k) { delete window.S[k]; }); window.S.trades = []; resetTrack(); _save(); lastJson = ''; }
 
-window.save = function () { _save(); schedule(); };
+resetTrack();
+window.save = function () { track(); _save(); schedule(); };
 
 function schedule() {
   if (!user) return;
