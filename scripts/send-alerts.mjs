@@ -32,6 +32,17 @@ export function parseMarket(txt) {
   }
   return { prices, change, names, asof };
 }
+export function parseMarketJson(j) {
+  const prices = {}, change = {}, names = {};
+  Object.keys((j && j.stocks) || {}).forEach((t) => {
+    const x = j.stocks[t];
+    if (!x || !(x.price > 0)) return;
+    prices[t] = x.price;
+    if (x.chg !== null && x.chg !== undefined) change[t] = x.chg;
+    if (x.name) names[t] = x.name;
+  });
+  return { prices, change, names, asof: (j && j.asof) || '' };
+}
 export const parsePrices = (txt) => parseMarket(txt).prices;
 
 // Kenya time (UTC+3)
@@ -175,7 +186,9 @@ async function main() {
   devSnap.forEach((d) => { const uid = d.ref.parent.parent.id; (byUser[uid] = byUser[uid] || []).push(d); });
 
   const test = String(process.env.TEST_PUSH || '') === 'true', demo = String(process.env.DEMO_PUSH || '') === 'true';
-  const market = parseMarket(fs.readFileSync('prices.txt', 'utf8'));
+  let market = null;
+  try { const mj = parseMarketJson(JSON.parse(fs.readFileSync('prices.json', 'utf8'))); if (Object.keys(mj.prices).length >= 20) market = mj; } catch (e) { /* use prices.txt */ }
+  if (!market) market = parseMarket(fs.readFileSync('prices.txt', 'utf8'));
   const readJson = (f, fb) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return fb; } };
   const divItems = (readJson('dividends.json', {}).items) || [];
   const newsItems = (readJson('news.json', {}).results) || [];
