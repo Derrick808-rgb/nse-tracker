@@ -9,7 +9,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  const isData = /\/(prices\.txt|news\.json|companies\.json|dividends\.json)$/.test(u.pathname);
+  const isData = /\/(prices\.txt|prices\.json|tickers\.json|holidays\.json|news\.json|companies\.json|dividends\.json)$/.test(u.pathname);
   // save one copy per file (ignore the changing ?t= number) so it can be found offline
   const key = new Request(u.origin + u.pathname);
   e.respondWith(
