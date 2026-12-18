@@ -126,9 +126,10 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
 <script>
 /* Standalone mode: replaces the Claude-only features with normal web code. */
 (function(){
-var host=location.hostname,parts=location.pathname.split('/').filter(Boolean),BASE='';
-if(/\.github\.io$/.test(host)&&parts[0])BASE='https://raw.githubusercontent.com/'+host.split('.')[0]+'/'+parts[0]+'/main/';
-function get(f,json){return fetch((BASE||'')+f+'?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return json?r.json():r.text()}).catch(function(){if(!BASE)throw 0;return fetch(f+'?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return json?r.json():r.text()})})}
+var host=location.hostname,parts=location.pathname.split('/').filter(Boolean),RAW='';
+if(/\.github\.io$/.test(host)&&parts[0])RAW='https://raw.githubusercontent.com/'+host.split('.')[0]+'/'+parts[0]+'/main/';
+/* Data comes from this site first (so the offline copy works), then from GitHub's raw files as a backup. */
+function get(f,json){function one(u){return fetch(u+'?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return json?r.json():r.text()})}return one(f).catch(function(){if(!RAW)throw 0;return one(RAW+f)})}
 var db={doc:function(p){var a=p.split('/');return{get:function(){var f=a[0]==='company'?'companies.json':(a[1]==='dividends'?'dividends.json':null);if(!f)return Promise.resolve({exists:false,data:function(){}});return get(f,true).then(function(j){var d=a[0]==='company'?j[a[1]]:j;return{exists:!!d,data:function(){return d}}}).catch(function(){return{exists:false,data:function(){}}})}}}};
 var downloads={save:function(o){var b=new Blob([o.data],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},500);return Promise.resolve()}};
 var mcp={
@@ -324,7 +325,7 @@ if(pr&&pr.p&&(!fp.value||fp.dataset.auto==="1")){fp.value=pr.p;fp.dataset.auto="
 document.addEventListener("input",function(e){var ff=$("#fF");if(!ff)return;var rt=S.rate||0.0134,id=e.target.id;if(id==="fF"){ff.dataset.man="1";return}if(id==="fQ"||id==="fP"||id==="fT"){var q=parseFloat($("#fQ").value),p=parseFloat($("#fP").value);if(q>0&&p>0&&ff.dataset.man!=="1")ff.value=(q*p*rt).toFixed(2)}});
 render();
 </script>
-<script src="ui.js?v=5"></script>
+<script src="ui.js?v=6"></script>
   <script src="watchlist.js?v=1"></script>
   <script src="insights.js?v=3"></script>
   <script src="trade.js?v=7"></script>
