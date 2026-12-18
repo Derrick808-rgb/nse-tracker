@@ -62,16 +62,19 @@ var k=Math.min(2,Math.floor(L.length/2));
 function li(a){return a.map(function(x){return '<div class="row" style="padding:4px 0"><span><b>'+x.t+'</b> <span class="mute">'+name(x.t)+'</span></span><span class="'+(x.pl>=0?'up':'down')+'">'+(x.amt>=0?'+':'')+f(x.amt)+' ('+pc(x.pl)+')</span></div>'}).join('')}
 return '<div class="card"><b>Best and worst performers</b><div class="mute" style="margin-top:6px">Best</div>'+li(L.slice(0,k))+'<div class="mute" style="margin-top:6px">Worst</div>'+li(L.slice(-k).reverse())+'<div class="mute" style="font-size:12px;margin-top:6px">Profit or loss since you bought, price only.</div></div>';
 }
+// Selling fee for one company: the fee % from your last trade in it, or the general estimate if it has none
+function feeFor(t){var best=null;(S.trades||[]).forEach(function(x){if(x.t!==t||!(x.fee>0)||!(x.q*x.p>0))return;if(!best||x.d>best.d||(x.d===best.d&&x.id>best.id))best=x});var r=best?best.fee/(best.q*best.p):0;return(r>0&&r<0.2)?r*100:feePct()}
+function feeText(r){var lo=Math.min.apply(null,r),hi=Math.max.apply(null,r);return hi-lo<0.005?'a '+lo.toFixed(2)+'% selling fee':'selling fees taken from your last trade in each company ('+lo.toFixed(2)+'% to '+hi.toFixed(2)+'%)'}
 function beCard(H){
-var rows='';
+var rows='',rates=[];
 H.list.forEach(function(o){
 var p=S.prices[o.t];
 if(!p||!p.p||!(o.q>0)||!(o.c>0))return;
-var fee=feePct(),be=o.c/(o.q*(1-fee/100)),gap=(p.p-be)/be*100;
+var fee=feeFor(o.t),be=o.c/(o.q*(1-fee/100)),gap=(p.p-be)/be*100;rates.push(fee);
 rows+='<div class="row" style="padding:4px 0"><span><b>'+o.t+'</b> <span class="mute">needs KES '+f(be)+'</span></span><span class="'+(gap>=0?'up':'down')+'">now '+f(p.p)+' ('+pc(gap)+')</span></div>';
 });
 if(!rows)return '';
-return '<div class="card"><b>Break-even prices</b><div class="mute" style="font-size:12px;margin-top:4px">The price each share must reach for you to sell and get back what you paid, after a '+feePct().toFixed(2)+'% selling fee.</div><div style="margin-top:6px">'+rows+'</div><div class="mute" style="font-size:12px;margin-top:6px">Green means you are above break-even, red means below. An estimate: your broker\'s real fees may differ.</div></div>';
+return '<div class="card"><b>Break-even prices</b><div class="mute" style="font-size:12px;margin-top:4px">The price each share must reach for you to sell and get back what you paid, after '+feeText(rates)+'.</div><div style="margin-top:6px">'+rows+'</div><div class="mute" style="font-size:12px;margin-top:6px">Green means you are above break-even, red means below. An estimate: your broker\'s real fees may differ.</div></div>';
 }
 function concCard(H){
 var L=H.list.map(function(o){return{t:o.t,v:val(o)}}),total=0;
