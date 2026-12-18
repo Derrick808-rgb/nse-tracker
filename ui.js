@@ -166,8 +166,8 @@ nav button.on::before{background:#2EE59D}
   } catch (x) {}
 
   function load() {
-    fetch('https://raw.githubusercontent.com/Derrick808-rgb/nse-tracker/main/prices.txt?t=' + Date.now())
-      .then(function (r) { return r.text(); })
+    fetch('prices.txt?t=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (t) {
         var s = {}, n = 0;
         t.split('\n').forEach(function (l) {
