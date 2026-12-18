@@ -46,10 +46,10 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
 (function () {
   var FIXED = {
     '01-01': 'New Year', '05-01': 'Labour Day', '06-01': 'Madaraka Day',
-    '10-10': 'Utamaduni Day', '10-20': 'Mashujaa Day', '12-12': 'Jamhuri Day',
-    '12-25': 'Christmas Day', '12-26': 'Boxing Day'
+    '10-10': 'Mazingira Day', '10-20': 'Mashujaa Day', '12-12': 'Jamhuri Day',
+    '12-25': 'Christmas Day', '12-26': 'Boxing Day / Utamaduni Day'
   };
-  // Moving holidays: add new ones here each year (format YYYY-MM-DD)
+  // Moving holidays now live in holidays.json (edit that file each year). These two are the backup if it cannot load.
   var EXTRA = {
     '2027-03-26': 'Good Friday',
     '2027-03-29': 'Easter Monday'
@@ -117,6 +117,14 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
   }
   update();
   setInterval(update, 60000);
+  // Load the moving holidays (Good Friday, Idd, election day...) from holidays.json
+  try {
+    fetch('holidays.json?t=' + Date.now()).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var m = (j && j.moving) || {};
+      Object.keys(m).forEach(function (k) { EXTRA[k] = m[k]; });
+      update();
+    }).catch(function () {});
+  } catch (e) {}
 })();
 </script>
 <main id="app"></main>
