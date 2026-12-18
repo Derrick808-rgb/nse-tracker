@@ -22,7 +22,7 @@ self.addEventListener('push', (e) => {
   const title = d.title || n.title || 'NSE Tracker';
   const body = d.body || n.body || '';
   e.waitUntil(self.registration.showNotification(title, {
-    body, icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || undefined, data: { url: d.url || './' }
+    body, icon: './icon-192.png', badge: './badge-96.png', tag: d.tag || undefined, data: { url: d.url || './' }
   }));
 });
 self.addEventListener('notificationclick', (e) => {
