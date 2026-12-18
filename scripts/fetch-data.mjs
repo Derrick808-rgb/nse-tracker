@@ -1,4 +1,4 @@
-// Fetches NSE prices and news and writes prices.txt and news.json.
+// Fetches NSE prices and news and writes prices.txt, prices.json and news.json.
 // Tries several price sources in order. Run by GitHub Actions on trading days.
 import fs from 'node:fs';
 import https from 'node:https';
@@ -44,7 +44,7 @@ const strip = (s) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&
 const num = (s) => parseFloat(String(s).replace(/,/g, '').replace('+', ''));
 const commas = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-const STOCKS = {
+const BUILTIN_STOCKS = {
   ABSA: 'ABSA Bank Kenya Plc',
   GLD: 'ABSA NewGold ETF',
   ALP: 'Africa Logistics Properties Industrial I-REIT',
@@ -119,6 +119,17 @@ const STOCKS = {
   WSAB: 'WSA Banking Index ETF',
 };
 
+// The one list of companies is tickers.json. The built-in list above is only a backup.
+const STOCKS = (() => {
+  try {
+    const list = JSON.parse(fs.readFileSync('tickers.json', 'utf8'));
+    const o = {};
+    list.forEach((x) => { if (x && x.t && x.name) o[x.t] = x.name; });
+    if (Object.keys(o).length >= 40) return o;
+  } catch (e) { /* use the built-in list */ }
+  return BUILTIN_STOCKS;
+})();
+
 export function parsePrices(html) {
   const out = [];
   for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
@@ -162,6 +173,16 @@ export function parseMd(md) {
     out.push({ t: m[1], name: m[2], vol: m[3].trim(), price, chg: isNaN(chg) ? null : chg });
   }
   return out;
+}
+
+// The same prices as prices.txt, in a form the app and scripts can read directly.
+export function toJson(rows, nasi) {
+  const stocks = {};
+  for (const r of rows) {
+    const v = parseFloat(String(r.vol).replace(/,/g, ''));
+    stocks[r.t] = { name: r.name, price: r.price, chg: r.chg === null ? null : r.chg, vol: isNaN(v) ? null : v };
+  }
+  return { asof: new Date().toISOString(), nasi: nasi || 0, stocks };
 }
 
 export function toLines(rows, nasi) {
@@ -418,6 +439,12 @@ async function main() {
     } catch (e) { /* no old file yet */ }
     if (same) console.log('Prices unchanged, keeping the old file so no new commit is made');
     else { fs.writeFileSync('prices.txt', next); console.log('Prices written:', rows.length, 'NASI:', nasi); }
+    // prices.json: same data, written when it changes (or does not exist yet)
+    const nj = toJson(rows, nasi);
+    const core = (o) => JSON.stringify({ nasi: o.nasi, stocks: o.stocks });
+    let sameJson = false;
+    try { sameJson = core(JSON.parse(fs.readFileSync('prices.json', 'utf8'))) === core(nj); } catch (e) { /* no old file yet */ }
+    if (!sameJson) { fs.writeFileSync('prices.json', JSON.stringify(nj) + '\n'); console.log('prices.json written'); }
   } catch (e) {
     console.error('PRICES FAILED:', why(e));
     failed = true;
