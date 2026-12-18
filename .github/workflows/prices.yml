@@ -4,6 +4,11 @@ on:
     - cron: '*/15 6-12 * * 1-5'
     - cron: '30 13 * * 1-5'
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification to phones with alerts on'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -23,6 +28,14 @@ jobs:
         continue-on-error: true
       - name: Fetch dividends
         run: node scripts/fetch-dividends.mjs
+        continue-on-error: true
+      - name: Send price alerts to phones
+        run: |
+          npm install --no-save --no-audit --no-fund firebase-admin@12
+          node scripts/send-alerts.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TEST_PUSH: ${{ github.event.inputs.test }}
         continue-on-error: true
       - name: Save new data
         run: |
