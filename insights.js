@@ -1,6 +1,7 @@
 (function(){
 var DV={},view='main';
-var FEE=2.1; // selling fee estimate in %, same default as the app
+// Selling fee estimate in %: the rate the app works out from your last trade, or 1.34% (the app's default)
+function feePct(){var r=(window.S&&S.rate>0&&S.rate<0.2)?S.rate:0.0134;return r*100}
 var BIG=40;  // warn when one holding is above this % of the portfolio
 function redo(){var sh=$('#sheet');if(tab==='pf'&&!(sh&&sh.classList.contains('show')))render()}
 function ld(t){
@@ -66,11 +67,11 @@ var rows='';
 H.list.forEach(function(o){
 var p=S.prices[o.t];
 if(!p||!p.p||!(o.q>0)||!(o.c>0))return;
-var be=o.c/(o.q*(1-FEE/100)),gap=(p.p-be)/be*100;
+var fee=feePct(),be=o.c/(o.q*(1-fee/100)),gap=(p.p-be)/be*100;
 rows+='<div class="row" style="padding:4px 0"><span><b>'+o.t+'</b> <span class="mute">needs KES '+f(be)+'</span></span><span class="'+(gap>=0?'up':'down')+'">now '+f(p.p)+' ('+pc(gap)+')</span></div>';
 });
 if(!rows)return '';
-return '<div class="card"><b>Break-even prices</b><div class="mute" style="font-size:12px;margin-top:4px">The price each share must reach for you to sell and get back what you paid, after a '+FEE+'% selling fee.</div><div style="margin-top:6px">'+rows+'</div><div class="mute" style="font-size:12px;margin-top:6px">Green means you are above break-even, red means below. An estimate: your broker\'s real fees may differ.</div></div>';
+return '<div class="card"><b>Break-even prices</b><div class="mute" style="font-size:12px;margin-top:4px">The price each share must reach for you to sell and get back what you paid, after a '+feePct().toFixed(2)+'% selling fee.</div><div style="margin-top:6px">'+rows+'</div><div class="mute" style="font-size:12px;margin-top:6px">Green means you are above break-even, red means below. An estimate: your broker\'s real fees may differ.</div></div>';
 }
 function concCard(H){
 var L=H.list.map(function(o){return{t:o.t,v:val(o)}}),total=0;
