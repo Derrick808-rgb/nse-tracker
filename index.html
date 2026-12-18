@@ -40,6 +40,8 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
 .err{color:var(--down);font-size:14px;margin:8px 0 0}
 </style>
+<style>html:not(.ready) #app{visibility:hidden}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('ready')},2500)</script>
 </head>
 <body>
   <script>
@@ -340,6 +342,7 @@ render();
   <script src="graphs.js?v=1"></script>
   <script src="divcheck.js?v=1"></script>
   <script src="safety.js?v=1"></script>
+  <script>if(window.render)window.render();document.documentElement.classList.add("ready")</script>
   <script type="module" src="cloud.js"></script>
   <script type="module" src="push.js?v=1"></script>
 </body>
