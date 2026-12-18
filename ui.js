@@ -165,7 +165,18 @@ nav button.on::before{background:#2EE59D}
     if (window.render) window.render();
   } catch (x) {}
 
-  function load() {
+  // The one list of companies is tickers.json (the lists above are only a backup)
+  fetch('tickers.json?t=' + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) {
+      if (!Array.isArray(j) || j.length < 40) throw new Error('bad list');
+      window.T.length = 0;
+      j.forEach(function (x) { if (x && x.t && x.show !== false) window.T.push([x.t, x.short || x.name, x.sector || 'Other']); });
+      if (window.render) window.render();
+    })
+    .catch(function () {});
+
+  function loadTxt() {
     fetch('prices.txt?t=' + Date.now())
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (t) {
@@ -185,6 +196,20 @@ nav button.on::before{background:#2EE59D}
         queue();
       })
       .catch(function () {});
+  }
+  // Prefer prices.json; fall back to prices.txt if it is missing
+  function load() {
+    fetch('prices.json?t=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var s = {}, n = 0, st = j.stocks || {};
+        Object.keys(st).forEach(function (t) { n++; if (!(st[t].vol > 0)) s[t] = 1; });
+        if (n <= 20) throw new Error('too few');
+        delete s.DNTE;
+        idle = s;
+        queue();
+      })
+      .catch(loadTxt);
   }
   load();
   setInterval(load, 600000);
