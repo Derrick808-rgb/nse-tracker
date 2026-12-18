@@ -9,6 +9,10 @@ on:
         description: 'Send a test notification to phones with alerts on'
         type: boolean
         default: false
+      demo:
+        description: 'Send a sample of each notification type from your real data'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -36,6 +40,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TEST_PUSH: ${{ github.event.inputs.test }}
+          DEMO_PUSH: ${{ github.event.inputs.demo }}
         continue-on-error: true
       - name: Save new data
         run: |
