@@ -1,0 +1,8 @@
+{
+  "note": "Moving holidays. Add Idd-ul-Fitr here once it is gazetted (about early March). Format: YYYY-MM-DD.",
+  "moving": {
+    "2027-03-26": "Good Friday",
+    "2027-03-29": "Easter Monday",
+    "2027-08-10": "General Election Day"
+  }
+}
