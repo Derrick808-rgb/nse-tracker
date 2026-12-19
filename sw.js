@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  const isData = /\/(prices\.txt|prices\.json|tickers\.json|holidays\.json|news\.json|companies\.json|dividends\.json)$/.test(u.pathname);
+  const isData = /\/(prices\.txt|prices\.json|tickers\.json|holidays\.json|news\.json|news-archive-\d{4}\.json|companies\.json|dividends\.json)$/.test(u.pathname);
   // one saved copy per file (ignore the changing ?t= number)
   const key = new Request(u.origin + u.pathname);
   e.respondWith((async () => {
