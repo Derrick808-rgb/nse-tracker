@@ -205,7 +205,7 @@ function parseRss(xml) {
       return x ? strip(x[1].replace('<![CDATA[', '').replace(']]>', '')).replace(/&quot;/g, '"') : '';
     };
     const title = pick('title'), url = pick('link'), d = new Date(pick('pubDate'));
-    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: d.toISOString().slice(0, 10), excerpts: [] });
+    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: new Date(d.getTime() + 3 * 3600000).toISOString().slice(0, 10), excerpts: [] }); // Kenya date (UTC+3)
   }
   return items;
 }
