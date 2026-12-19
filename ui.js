@@ -1,4 +1,17 @@
 // ui.js: glass dark look for NSE Tracker (styles only, no logic)
+// One shared watcher for page changes: every tidy-up function registers here instead of making its own.
+window.__nseWatch = window.__nseWatch || (function () {
+  var fns = [], on = false;
+  return function (fn) {
+    fns.push(fn);
+    if (on) return;
+    on = true;
+    new MutationObserver(function () { for (var i = 0; i < fns.length; i++) fns[i](); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+})();
+// Suspended / warning / hidden companies. Filled from tickers.json.
+window.NSE_STATUS = window.NSE_STATUS || { susp: [], warn: {}, hide: [] };
 (function () {
   var fl = document.createElement('link');
   fl.rel = 'stylesheet';
@@ -29,7 +42,7 @@
 html{background:#0D110F}
 body{font-family:Outfit,Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:110px;background:radial-gradient(ellipse 90% 24% at 50% 0%,rgba(46,229,157,.12),transparent 70%),radial-gradient(ellipse 80% 30% at 50% 100%,rgba(190,125,55,.28),transparent 72%),#0D110F;background-attachment:fixed}
 body::before{content:'nse tracker';display:block;text-align:center;font:700 26px Quicksand,Outfit,sans-serif;letter-spacing:-.5px;color:#fff;padding:18px 0 10px}
-body>div:first-child{position:static!important;display:block!important;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 8px;padding:6px 14px!important;border-radius:20px;border:1px solid #FF8A7A;background:rgba(13,17,15,.6)!important;color:#FF8A7A!important;font-size:10.5px!important;font-weight:600;letter-spacing:.8px;line-height:1.35;text-transform:uppercase}
+body>div:first-child{position:static!important;display:block!important;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 8px;padding:6px 14px!important;border-radius:20px;border:1px solid #FF8A7A;background:rgba(13,17,15,.6)!important;color:#FF8A7A!important;font-size:11px!important;font-weight:600;letter-spacing:.8px;line-height:1.35;text-transform:uppercase}
 body>div:first-child[style*="22, 163, 74"]{border-color:#2EE59D;color:#2EE59D!important}
 h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:8px 0 14px;color:#fff}
 h2{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:#8E9692;margin:24px 0 10px 6px}
@@ -56,7 +69,7 @@ label{color:#8E9692}
 .btn,.ghost,.seg button,nav button{transition:transform .08s}
 input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #2EE59D;outline-offset:2px}
 nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:2px;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:28px;background:rgba(24,30,27,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 0 5px;font-size:10px;font-weight:500;color:#8E9692;border:1.5px solid transparent;border-radius:22px;box-shadow:none}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 0 5px;font-size:11px;font-weight:500;color:#8E9692;border:1.5px solid transparent;border-radius:22px;box-shadow:none}
 nav button::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 nav button.on{box-shadow:none;color:#fff;border-color:#fff;background:rgba(0,0,0,.35)}
 nav button.on::before{background:#2EE59D}
@@ -103,7 +116,7 @@ nav button.on::before{background:#2EE59D}
     busy = true;
     requestAnimationFrame(fix);
   }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.__nseWatch(queue);
   queue();
 })();
 (function () {
@@ -137,41 +150,33 @@ nav button.on::before{background:#2EE59D}
     });
   }
   function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.__nseWatch(queue);
   queue();
 })();
 (function () {
-  var SUSP = ['BAMB', 'CABL', 'TCL'];
-  var WARN = { UMME: 'Concession ended', UCHM: 'In insolvency' };
-  var EXTRA = [
-    ['DNTE', 'Dangote Refinery GDR', 'Energy'],
-    ['HBE', 'Homeboyz Entertainment', 'Commercial & Services'],
-    ['GLD', 'Absa NewGold ETF', 'Exchange Traded Funds'],
-    ['SMWF', 'Satrix MSCI World ETF', 'Exchange Traded Funds'],
-    ['WSAB', 'WSA Banking Index ETF', 'Exchange Traded Funds']
-  ];
-  var ABOUT = 'Each receipt (GDR) represents one ordinary share in Dangote Petroleum Refinery and Petrochemicals, the Lagos refinery. It listed on the NSE in December 2026 at an offer price of KES 53.50. Its price follows the Lagos share price, the exchange rate and local demand, so it can move a lot. An interim dividend of 16 naira (about KES 1.53) per share was declared. Check with your broker for the payment date.';
-  var FIN = 'No financial history yet because the company listed in 2026. Check the IPO prospectus and the company’s Nigerian Exchange filings.';
+  var SUSP = window.NSE_STATUS.susp;
+  var WARN = window.NSE_STATUS.warn;
   var idle = null;
 
   var st = document.createElement('style');
   st.textContent = '[data-info="DANGREF"]{display:none!important}';
   document.head.appendChild(st);
 
-  try {
-    EXTRA.forEach(function (e) {
-      if (!window.T.some(function (x) { return x[0] === e[0]; })) window.T.push(e);
-    });
-    if (window.render) window.render();
-  } catch (x) {}
-
-  // The one list of companies is tickers.json (the lists above are only a backup)
+  // The one list of companies is tickers.json (index.html keeps a built-in backup copy)
   fetch('tickers.json?t=' + Date.now())
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) {
       if (!Array.isArray(j) || j.length < 40) throw new Error('bad list');
       window.T.length = 0;
-      j.forEach(function (x) { if (x && x.t && x.show !== false) window.T.push([x.t, x.short || x.name, x.sector || 'Other']); });
+      var ST = window.NSE_STATUS;
+      ST.susp.length = 0; ST.hide.length = 0; Object.keys(ST.warn).forEach(function (k) { delete ST.warn[k]; });
+      j.forEach(function (x) {
+        if (!x || !x.t) return;
+        if (x.suspended) ST.susp.push(x.t);
+        if (x.warn) ST.warn[x.t] = x.warn;
+        if (x.hide) ST.hide.push(x.t);
+        if (x.show !== false) window.T.push([x.t, x.short || x.name, x.sector || 'Other']);
+      });
       if (window.render) window.render();
     })
     .catch(function () {});
@@ -263,20 +268,14 @@ nav button.on::before{background:#2EE59D}
         if ((SUSP.indexOf(c) > -1 || (idle && idle[c])) && r.style.display !== 'none') r.style.display = 'none';
       });
     });
-    var ab = document.querySelector('#ab'), h2 = document.querySelector('#sheetBody h2');
-    if (ab && h2 && /^DNTE\b/.test(h2.textContent.trim()) && /not been added/.test(ab.textContent)) {
-      ab.textContent = ABOUT;
-      var f = document.querySelector('#fin');
-      if (f) f.textContent = FIN;
-    }
   }
   function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.__nseWatch(queue);
   queue();
 })();
 
 (function () {
-  var HIDE = ['GLD', 'SMWF', 'WSAB'];
+  var HIDE = window.NSE_STATUS.hide;
   var busy = false;
   function fix() {
     busy = false;
@@ -290,7 +289,7 @@ nav button.on::before{background:#2EE59D}
     });
   }
   function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.__nseWatch(queue);
   queue();
 })();
 
@@ -319,7 +318,7 @@ nav button.on::before{background:#2EE59D}
     busy = true;
     requestAnimationFrame(function () { busy = false; tidy(); });
   }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  window.__nseWatch(queue);
   tidy();
 })();
 
@@ -359,7 +358,7 @@ nav button.on::before{background:#2EE59D}
     busy = true;
     requestAnimationFrame(function () { busy = false; ensure(); });
   }
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  window.__nseWatch(queue);
   // run after the app has filled in the estimated fee
   document.addEventListener('input', function (e) {
     if (/^q[QPF]$/.test(e.target.id || '')) setTimeout(update, 0);
