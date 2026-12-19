@@ -197,7 +197,53 @@ export function toLines(rows, nasi) {
   return L.join('\n') + '\n';
 }
 
-function parseRss(xml) {
+// ---------- tagging and the saved-news archive ----------
+const NOISY_TICKERS = ['NSE']; // appears in many headlines (including India's NSE), so never match on the ticker alone
+const STOPWORDS = ['equity', 'standard', 'national', 'kenya', 'africa', 'east', 'group', 'bank', 'company', 'limited', 'holdings', 'centum'];
+export function nameKeys(name) {
+  const base = String(name || '').replace(/\b(plc|ltd|limited|holdings?|company|ordinary|shares?|co\.?)\b/ig, '').replace(/\s+/g, ' ').trim();
+  const keys = base.length >= 4 ? [base.toLowerCase()] : [];
+  const first = base.split(' ')[0] || '';
+  if (first.length >= 6 && STOPWORDS.indexOf(first.toLowerCase()) < 0) keys.push(first.toLowerCase());
+  return keys;
+}
+const TOPICS = [
+  ['ca', /\b(rights? (issue|offer)|bonus issue|takeover|take-over|acquisition|acquires?|acquired|merger|delist(ing|ed)?|suspen(d|ded|sion)|profit warning|buy-?back|tender offer|(share|stock) split|capital rais(e|ing)|private placement|offer for sale|scheme of arrangement|AGM|EGM|general meeting|special dividend)\b/i],
+  ['dv', /\b(dividends?|payout|book closure|interim|final dividend)\b/i],
+  ['rs', /\b(profit|earnings|results|revenue|loss|half-year|full-year|net income|turnover)\b/i],
+  ['ipo', /\b(IPO|initial public offering|listing|listed|cross-listing)\b/i],
+  ['mk', /\b(NASI|NSE 20|all share index|market cap|trading volume|bourse)\b/i],
+  ['pol', /\b(levy|levies|tax|finance bill|CMA|regulat\w*|CBK|interest rate|T-bill|treasury bond)\b/i],
+];
+export function tagItem(title, names) {
+  const k = [], g = [], lower = String(title).toLowerCase();
+  Object.keys(names || {}).forEach((t) => {
+    const byTicker = t.length >= 3 && NOISY_TICKERS.indexOf(t) < 0 && new RegExp('\\b' + t + '\\b').test(title);
+    if (byTicker || nameKeys(names[t]).some((x) => lower.indexOf(x) > -1)) k.push(t);
+  });
+  TOPICS.forEach(([code, re]) => { if (re.test(title)) g.push(code); });
+  return { k, g };
+}
+// the same story is often listed with a different publisher suffix, so compare titles without it
+export function archiveKey(title) {
+  return String(title).toLowerCase().replace(/\s+-\s+[^-]{2,40}$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+// add new items to an existing list (newest first), skipping ones already saved
+export function mergeArchive(existing, items) {
+  const seen = new Set(existing.map((x) => archiveKey(x.t)));
+  const add = [];
+  for (const it of items) {
+    const key = archiveKey(it.title);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    add.push({ u: it.url, t: it.title, d: it.publish_date, s: it.src || '', k: it.k || [], g: it.g || [] });
+  }
+  const list = existing.concat(add).map((x, i) => [x, i]).sort((a, b) => (a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : a[1] - b[1])).map((x) => x[0]);
+  return { list, added: add.length };
+}
+const RELEVANT = /\b(NSE|Nairobi Securities Exchange|shares?|stocks?|equities|bourse|dividends?|IPO|REIT)\b/i;
+
+export function parseRss(xml, label) {
   const items = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const pick = (tag) => {
@@ -205,7 +251,7 @@ function parseRss(xml) {
       return x ? strip(x[1].replace('<![CDATA[', '').replace(']]>', '')).replace(/&quot;/g, '"') : '';
     };
     const title = pick('title'), url = pick('link'), d = new Date(pick('pubDate'));
-    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: new Date(d.getTime() + 3 * 3600000).toISOString().slice(0, 10), excerpts: [] }); // Kenya date (UTC+3)
+    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: new Date(d.getTime() + 3 * 3600000).toISOString().slice(0, 10), excerpts: [], src: pick('source') || label || '' }); // Kenya date (UTC+3)
   }
   return items;
 }
@@ -450,23 +496,54 @@ async function main() {
     failed = true;
   }
   try {
+    const G = (q) => ({ url: 'https://news.google.com/rss/search?q=' + q + '+when:14d&hl=en-KE&gl=KE&ceid=KE:en', label: '', direct: false });
     const feeds = [
-      'https://news.google.com/rss/search?q=Nairobi+Securities+Exchange+when:14d&hl=en-KE&gl=KE&ceid=KE:en',
-      'https://news.google.com/rss/search?q=NSE+Kenya+dividend+OR+profit+OR+results+when:14d&hl=en-KE&gl=KE&ceid=KE:en',
+      G('Nairobi+Securities+Exchange'),
+      G('NSE+Kenya+dividend+OR+profit+OR+results'),
+      G('NSE+rights+issue+OR+bonus+issue+OR+takeover+OR+delisting+OR+suspension+Kenya'),
+      G('Capital+Markets+Authority+Kenya'),
+      G('Kenya+IPO+OR+REIT+OR+%22unit+trust%22'),
+      { url: 'https://kenyanwallstreet.com/feed/', label: 'Kenyan Wallstreet', direct: true },
     ];
     const seen = new Set(), all = [];
     for (const f of feeds) {
       await sleep(1500);
       try {
         let xml;
-        try { xml = await get(f); } catch (e) { await sleep(6000); xml = await get(f); }
-        for (const it of parseRss(xml)) if (!seen.has(it.title)) { seen.add(it.title); all.push(it); }
+        try { xml = await get(f.url); } catch (e) { await sleep(6000); xml = await get(f.url); }
+        let n = 0;
+        for (const it of parseRss(xml, f.label)) {
+          const tg = tagItem(it.title, STOCKS);
+          // a general business feed also carries unrelated stories: keep only the ones about shares or listed companies
+          if (f.direct && !(tg.k.length || RELEVANT.test(it.title) || tg.g.indexOf('ca') > -1)) continue;
+          if (seen.has(archiveKey(it.title))) continue;
+          seen.add(archiveKey(it.title));
+          all.push(Object.assign(it, tg)); n++;
+        }
+        console.log('News feed', f.label || 'Google News', ':', n, 'stories');
       } catch (e) {
-        console.error('NEWS FEED FAILED:', e.message);
+        console.error('NEWS FEED FAILED:', f.label || f.url.slice(0, 70), e.message);
       }
     }
+    // stories saved by earlier runs (before the archive existed) are added too
+    let old = [];
+    try { old = (JSON.parse(fs.readFileSync('news.json', 'utf8')).results || []).map((x) => Object.assign({}, x, tagItem(x.title, STOCKS))); } catch (e) { /* none yet */ }
     all.sort((a, b) => (a.publish_date < b.publish_date ? 1 : -1));
     if (all.length >= 5) { fs.writeFileSync('news.json', JSON.stringify({ results: all.slice(0, 40) })); console.log('News written:', all.length); }
+    // Keep every story for good, one file per year (news-archive-2026.json), so it can be searched later
+    const years = {};
+    all.concat(old).forEach((it) => { (years[it.publish_date.slice(0, 4)] = years[it.publish_date.slice(0, 4)] || []).push(it); });
+    for (const y of Object.keys(years)) {
+      const file = 'news-archive-' + y + '.json';
+      let cur = [];
+      try { cur = JSON.parse(fs.readFileSync(file, 'utf8')).items || []; } catch (e) { /* new year */ }
+      const m = mergeArchive(cur, years[y]);
+      if (m.added > 0) {
+        fs.writeFileSync(file, JSON.stringify({ items: m.list }) + '\n');
+        console.log('Archive', y, ': +' + m.added, '(total', m.list.length + ')');
+        if (m.list.length > 9000) console.log('NOTE: archive', y, 'is getting large; time to split it by month');
+      }
+    }
   } catch (e) {
     console.error('NEWS FAILED:', e.message);
   }
