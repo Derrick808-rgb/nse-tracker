@@ -74,7 +74,7 @@ if(old){if(old.getAttribute('data-sig')===o.sig)return;old.remove()}
 rt.insertAdjacentHTML('afterend',card(o));
 }
 function queue(){if(busy)return;busy=true;requestAnimationFrame(fix)}
-new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
+(window.__nseWatch||function(f){new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true})})(queue);
 queue();
 window.dividendCheck=check;
 })();
