@@ -76,7 +76,6 @@ nav button.on::before{background:#2EE59D}
 .sheet>div{position:relative;background:rgba(22,28,25,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:28px 28px 0 0;padding:28px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet>div::before{content:'';position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.2)}
 .toast{bottom:110px}
-.seg button[data-th="light"]{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
   var s = document.createElement('style');
@@ -157,10 +156,6 @@ nav button.on::before{background:#2EE59D}
   var SUSP = window.NSE_STATUS.susp;
   var WARN = window.NSE_STATUS.warn;
   var idle = null;
-
-  var st = document.createElement('style');
-  st.textContent = '[data-info="DANGREF"]{display:none!important}';
-  document.head.appendChild(st);
 
   // The one list of companies is tickers.json (index.html keeps a built-in backup copy)
   fetch('tickers.json?t=' + Date.now())
@@ -291,13 +286,6 @@ nav button.on::before{background:#2EE59D}
   function queue() { if (busy) return; busy = true; requestAnimationFrame(fix); }
   window.__nseWatch(queue);
   queue();
-})();
-
-
-(function () {
-  var s = document.createElement('style');
-  s.textContent = '.seg:has([data-th]){display:none}label:has(+ .seg [data-th]){display:none}';
-  document.head.appendChild(s);
 })();
 
 
