@@ -236,9 +236,10 @@ export function mergeArchive(existing, items) {
     const key = archiveKey(it.title);
     if (seen.has(key)) continue;
     seen.add(key);
-    add.push({ u: it.url, t: it.title, d: it.publish_date, s: it.src || '', k: it.k || [], g: it.g || [] });
+    add.push({ u: it.url, t: it.title, d: it.publish_date, ts: it.ts || 0, s: it.src || '', k: it.k || [], g: it.g || [] });
   }
-  const list = existing.concat(add).map((x, i) => [x, i]).sort((a, b) => (a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : a[1] - b[1])).map((x) => x[0]);
+  // newest first: by date, then by publish time within the day, then by the order they were saved
+  const list = existing.concat(add).map((x, i) => [x, i]).sort((a, b) => (a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : (b[0].ts || 0) - (a[0].ts || 0) || a[1] - b[1])).map((x) => x[0]);
   return { list, added: add.length };
 }
 const RELEVANT = /\b(NSE|Nairobi Securities Exchange|shares?|stocks?|equities|bourse|dividends?|IPO|REIT)\b/i;
@@ -251,7 +252,7 @@ export function parseRss(xml, label) {
       return x ? strip(x[1].replace('<![CDATA[', '').replace(']]>', '')).replace(/&quot;/g, '"') : '';
     };
     const title = pick('title'), url = pick('link'), d = new Date(pick('pubDate'));
-    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: new Date(d.getTime() + 3 * 3600000).toISOString().slice(0, 10), excerpts: [], src: pick('source') || label || '' }); // Kenya date (UTC+3)
+    if (title && url && !isNaN(d)) items.push({ url, title, publish_date: new Date(d.getTime() + 3 * 3600000).toISOString().slice(0, 10), excerpts: [], ts: d.getTime(), src: pick('source') || label || '' }); // Kenya date (UTC+3)
   }
   return items;
 }
@@ -496,14 +497,18 @@ async function main() {
     failed = true;
   }
   try {
-    const G = (q) => ({ url: 'https://news.google.com/rss/search?q=' + q + '+when:14d&hl=en-KE&gl=KE&ceid=KE:en', label: '', direct: false });
+    // strict = only keep stories about shares or listed companies (used for searches limited to one general news site)
+    const G = (q, strict) => ({ url: 'https://news.google.com/rss/search?q=' + q + '+when:14d&hl=en-KE&gl=KE&ceid=KE:en', label: strict ? q.split('site:')[1].split('+')[0] : '', direct: !!strict });
     const feeds = [
       G('Nairobi+Securities+Exchange'),
       G('NSE+Kenya+dividend+OR+profit+OR+results'),
       G('NSE+rights+issue+OR+bonus+issue+OR+takeover+OR+delisting+OR+suspension+Kenya'),
       G('Capital+Markets+Authority+Kenya'),
       G('Kenya+IPO+OR+REIT+OR+%22unit+trust%22'),
-      { url: 'https://kenyanwallstreet.com/feed/', label: 'Kenyan Wallstreet', direct: true },
+      // kenyanwallstreet.com blocks direct requests from GitHub (403), so its stories are collected through Google News
+      G('site:kenyanwallstreet.com+NSE+OR+shares+OR+dividend+OR+stocks', true),
+      G('site:businessdailyafrica.com+NSE+OR+shares+OR+dividend+OR+stocks', true),
+      G('site:the-star.co.ke+NSE+OR+shares+OR+dividend+OR+stocks', true),
     ];
     const seen = new Set(), all = [];
     for (const f of feeds) {
