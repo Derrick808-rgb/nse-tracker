@@ -133,16 +133,6 @@ return '<div class="card"><b>Gain or loss by company</b><div class="mute">Compar
 var oS=window.sectorCard;
 window.sectorCard=function(){return glcard()+(oS?oS():'')};
 
-var oPf=window.pf;
-window.pf=function(){
-var h=oPf(),a=h.indexOf('<div class="card"><b>Best and worst performers</b>');
-if(a>-1){
-var key='price only.</div></div>',e=h.indexOf(key,a);
-if(e>-1)h=h.slice(0,a)+h.slice(e+key.length);
-}
-return h;
-};
-
 var oR=window.render;
 window.render=function(){oR.apply(this,arguments);if(tab==='pf')gdraw()};
 
