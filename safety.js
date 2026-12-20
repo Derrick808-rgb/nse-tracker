@@ -106,10 +106,45 @@
     say('Backup restored');
   }
 
+  // ---------- "Choose where to save the backup" ----------
+  // Opens the system save dialog where it exists (desktop browsers), or the phone's share menu (Android),
+  // so the backup can go to any folder, Google Drive or another app. Falls back to a normal download.
+  function chooseWhere() {
+    var d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var name = 'nse-tracker-backup-' + d, json = JSON.stringify(window.S), file = null;
+    // Android Chrome's share menu refuses .json files, so a plain-text copy of the same backup is the second choice
+    var tries = [['.json', 'application/json'], ['.txt', 'text/plain']];
+    try {
+      for (var i = 0; i < tries.length && !file; i++) {
+        var f = new File([json], name + tries[i][0], { type: tries[i][1] });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) file = f;
+      }
+    } catch (e) { file = null; }
+    function fallback() {
+      if (window.backup) window.backup();
+      say('Saved to your Downloads folder. In Chrome settings, Downloads, turn on "Ask where to save files" to choose a folder each time.');
+    }
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({ suggestedName: name + '.json', types: [{ description: 'NSE Tracker backup', accept: { 'application/json': ['.json'] } }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(json).then(function () { return w.close(); }); }); })
+        .then(function () { say('Backup saved'); })
+        .catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); });
+      return;
+    }
+    if (file && navigator.share) {
+      navigator.share({ files: [file], title: 'NSE Tracker backup' })
+        .then(function () { say('Backup shared'); })
+        .catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); });
+      return;
+    }
+    fallback();
+  }
+
   // ---------- take over the old buttons (capture phase runs first) ----------
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.closest('[data-bk2]')) { e.stopImmediatePropagation(); e.preventDefault(); chooseWhere(); return; }
     if (t.closest('[data-wipe]') || t.closest('#wipe')) {
       e.stopImmediatePropagation(); e.preventDefault();
       wipeSheet(); return;
