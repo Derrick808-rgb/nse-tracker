@@ -1,4 +1,4 @@
-# Updated 2026-12-21T14:38:58.333Z
+# Updated 2026-12-21T21:46:47.334Z
 |NASI Index |Year-to-Date |Market Cap. |
 | --- | --- | --- |
 |229.5 |
@@ -64,7 +64,7 @@
 |[SKL](https://afx.kwayisi.org/nse/skl.html "Shri Krishana Overseas Plc") |[Shri Krishana Overseas Plc](https://afx.kwayisi.org/nse/skl.html) |2,553 |12.60 |+0.05 |
 |[TRFC](https://afx.kwayisi.org/nse/trfc.html "Two Rivers International Finance & Innovation Center") |[Two Rivers International Finance & Innovation Center](https://afx.kwayisi.org/nse/trfc.html) |60,000 |1.23 |-0.02 |
 |[ALP](https://afx.kwayisi.org/nse/alp.html "Africa Logistics Properties Industrial I-REIT") |[Africa Logistics Properties Industrial I-REIT](https://afx.kwayisi.org/nse/alp.html) |200,000 |1.02 |+0 |
-|[DNTE](https://afx.kwayisi.org/nse/dnte.html "Dangote Petroleum Refinery & Petrochemicals GDR") |[Dangote Petroleum Refinery & Petrochemicals GDR](https://afx.kwayisi.org/nse/dnte.html) | |58.00 |+0.5 |
+|[DNTE](https://afx.kwayisi.org/nse/dnte.html "Dangote Petroleum Refinery & Petrochemicals GDR") |[Dangote Petroleum Refinery & Petrochemicals GDR](https://afx.kwayisi.org/nse/dnte.html) | |58.75 |+1.25 |
 |[GLD](https://afx.kwayisi.org/nse/gld.html "ABSA NewGold ETF") |[ABSA NewGold ETF](https://afx.kwayisi.org/nse/gld.html) |112 |4350.00 |-150 |
 |[SMWF](https://afx.kwayisi.org/nse/smwf.html "Satrix MSCI World Feeder ETF") |[Satrix MSCI World Feeder ETF](https://afx.kwayisi.org/nse/smwf.html) |176 |915.00 |+0 |
 |[WSAB](https://afx.kwayisi.org/nse/wsab.html "WSA Banking Index ETF") |[WSA Banking Index ETF](https://afx.kwayisi.org/nse/wsab.html) |1,971,762 |15.00 |+0 |
