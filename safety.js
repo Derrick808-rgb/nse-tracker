@@ -73,7 +73,7 @@
     if (!w || w.value.trim().toUpperCase() !== 'DELETE') { say('Type DELETE first'); return; }
     if (signedIn() && navigator.onLine === false) { say('Connect to the internet first so your online copy is deleted too'); return; }
     safetyCopy('nse1_before_wipe');
-    window.S = { trades: [], prices: {} };
+    window.S = { trades: [], prices: {}, pal: window.S && window.S.pal };
     window.save();
     closeSheet();
     window.render();
