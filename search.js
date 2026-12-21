@@ -60,7 +60,7 @@
     var re = new RegExp('(' + ws.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'ig'), out = '', last = 0, m;
     while ((m = re.exec(text))) {
       if (!m[0].length) { re.lastIndex++; continue; }
-      out += esc(text.slice(last, m.index)) + "<mark style='background:rgba(61,255,170,.28);color:inherit;border-radius:3px;padding:0 2px'>" + esc(m[0]) + '</mark>';
+      out += esc(text.slice(last, m.index)) + "<mark style='background:rgba(var(--acc-rgb),.28);color:inherit;border-radius:3px;padding:0 2px'>" + esc(m[0]) + '</mark>';
       last = m.index + m[0].length;
     }
     return out + esc(text.slice(last));
