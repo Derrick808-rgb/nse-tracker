@@ -18,7 +18,7 @@ try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabMana
 catch (e) { db = getFirestore(app); }
 
 const LS = localStorage;
-const KEYS = ['trades','divs','alerts','watch','goal','seenDiv','rate','dtax','tr','taxY','del'];
+const KEYS = ['trades','divs','alerts','watch','goal','seenDiv','rate','dtax','tr','taxY','del','pal'];
 const ID_KEYS = ['trades','divs','alerts'];
 const q = function (s) { return document.querySelector(s); };
 const esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
