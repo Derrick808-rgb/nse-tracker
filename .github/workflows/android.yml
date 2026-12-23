@@ -19,7 +19,7 @@ jobs:
           gradle-version: '8.7'
       - name: Write the Android project
         run: |
-          mkdir -p android/app/src/main/res/values
+          mkdir -p android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
           cat > android/settings.gradle <<'EOF'
           pluginManagement {
             repositories { google(); mavenCentral(); gradlePluginPortal() }
@@ -107,7 +107,17 @@ jobs:
             <string name="app_name">NSE Tracker</string>
             <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://derrick808-rgb.github.io\"}}]</string>
             <color name="app_dark">#0D110F</color>
+            <color name="ic_bg">#1F6B4A</color>
           </resources>
+          EOF
+      - name: Write the round icon definition
+        run: |
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_bg" />
+            <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
           EOF
       - name: Make the app icons from icon-512.png
         run: |
@@ -120,6 +130,11 @@ jobs:
             name=${d%%:*}; size=${d##*:}
             mkdir -p android/app/src/main/res/mipmap-$name
             "$IM" icon-512.png -resize ${size}x${size} android/app/src/main/res/mipmap-$name/ic_launcher.png
+          done
+          # the round icon: the chart alone on a see-through layer, sized to sit inside Android's circle
+          for d in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
+            name=${d%%:*}; fs=${d##*:}; g=$((fs*85/100))
+            "$IM" icon-512.png -fuzz 22% -transparent '#1F6B4A' -resize ${g}x${g} -background none -gravity center -extent ${fs}x${fs} android/app/src/main/res/mipmap-$name/ic_launcher_foreground.png
           done
       - name: Add the signing key
         run: |
