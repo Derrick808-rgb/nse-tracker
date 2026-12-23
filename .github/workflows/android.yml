@@ -35,6 +35,7 @@ jobs:
           EOF
           cat > android/app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
+          def buildNumber = Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
           android {
             namespace 'io.github.derrick808rgb.nsetracker'
             compileSdk 34
@@ -42,8 +43,8 @@ jobs:
               applicationId 'io.github.derrick808rgb.nsetracker'
               minSdk 21
               targetSdk 34
-              versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
-              versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+              versionCode buildNumber
+              versionName "1.0.${buildNumber}"
             }
             signingConfigs {
               release {
@@ -126,7 +127,7 @@ jobs:
       - name: Build the APK
         env:
           VERSION_CODE: ${{ github.run_number }}
-        run: gradle -p android assembleRelease -Pandroid.useAndroidX=true --no-daemon --stacktrace
+        run: gradle -p android assembleRelease -Pandroid.useAndroidX=true --no-daemon --console=plain
       - name: Show the signing fingerprint
         run: |
           keytool -list -v -keystore android/app/release.keystore -storepass nsetracker | grep SHA256
