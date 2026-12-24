@@ -1,69 +1,76 @@
-# Updated 2026-12-24T07:11:13.403Z
+# Updated 2026-12-24T07:20:50.873Z
 |NASI Index |Year-to-Date |Market Cap. |
 | --- | --- | --- |
 |234.15 |
 |Ticker |Name |Volume |Price |Change |
 | --- | --- | --- | --- | --- |
-|[SCOM](https://afx.kwayisi.org/nse/scom.html "Safaricom Plc") |[Safaricom Plc](https://afx.kwayisi.org/nse/scom.html) |19,338 |33.80 |-0.05 |
-|[EQTY](https://afx.kwayisi.org/nse/eqty.html "Equity Group Holdings Plc") |[Equity Group Holdings Plc](https://afx.kwayisi.org/nse/eqty.html) |25,161 |96.00 |+0 |
-|[KCB](https://afx.kwayisi.org/nse/kcb.html "KCB Group Plc") |[KCB Group Plc](https://afx.kwayisi.org/nse/kcb.html) |5,161 |87.00 |+0 |
-|[COOP](https://afx.kwayisi.org/nse/coop.html "Co-operative Bank of Kenya Ltd") |[Co-operative Bank of Kenya Ltd](https://afx.kwayisi.org/nse/coop.html) |58,848 |37.00 |-1 |
-|[ABSA](https://afx.kwayisi.org/nse/absa.html "ABSA Bank Kenya Plc") |[ABSA Bank Kenya Plc](https://afx.kwayisi.org/nse/absa.html) |622 |31.15 |+0.5 |
-|[NCBA](https://afx.kwayisi.org/nse/ncba.html "NCBA Group Plc") |[NCBA Group Plc](https://afx.kwayisi.org/nse/ncba.html) |2,854 |87.00 |+0 |
-|[IMH](https://afx.kwayisi.org/nse/imh.html "I & M Holdings Plc") |[I & M Holdings Plc](https://afx.kwayisi.org/nse/imh.html) |231 |76.25 |+0.25 |
-|[SCBK](https://afx.kwayisi.org/nse/scbk.html "Standard Chartered Bank Kenya Ltd") |[Standard Chartered Bank Kenya Ltd](https://afx.kwayisi.org/nse/scbk.html) |142 |330.00 |+0 |
+|[SCOM](https://afx.kwayisi.org/nse/scom.html "Safaricom Plc") |[Safaricom Plc](https://afx.kwayisi.org/nse/scom.html) |29,473 |33.75 |-0.1 |
+|[EQTY](https://afx.kwayisi.org/nse/eqty.html "Equity Group Holdings Plc") |[Equity Group Holdings Plc](https://afx.kwayisi.org/nse/eqty.html) |26,281 |96.50 |+0.5 |
+|[KCB](https://afx.kwayisi.org/nse/kcb.html "KCB Group Plc") |[KCB Group Plc](https://afx.kwayisi.org/nse/kcb.html) |5,419 |87.00 |+0 |
+|[COOP](https://afx.kwayisi.org/nse/coop.html "Co-operative Bank of Kenya Ltd") |[Co-operative Bank of Kenya Ltd](https://afx.kwayisi.org/nse/coop.html) |159,448 |38.00 |+0 |
+|[ABSA](https://afx.kwayisi.org/nse/absa.html "ABSA Bank Kenya Plc") |[ABSA Bank Kenya Plc](https://afx.kwayisi.org/nse/absa.html) |1,421 |31.50 |+0.85 |
+|[NCBA](https://afx.kwayisi.org/nse/ncba.html "NCBA Group Plc") |[NCBA Group Plc](https://afx.kwayisi.org/nse/ncba.html) |3,227 |87.00 |+0 |
+|[IMH](https://afx.kwayisi.org/nse/imh.html "I & M Holdings Plc") |[I & M Holdings Plc](https://afx.kwayisi.org/nse/imh.html) |460 |76.00 |+0 |
+|[SCBK](https://afx.kwayisi.org/nse/scbk.html "Standard Chartered Bank Kenya Ltd") |[Standard Chartered Bank Kenya Ltd](https://afx.kwayisi.org/nse/scbk.html) |148 |330.00 |+0 |
 |[SBIC](https://afx.kwayisi.org/nse/sbic.html "Stanbic Holdings Plc") |[Stanbic Holdings Plc](https://afx.kwayisi.org/nse/sbic.html) |112 |269.50 |-2.5 |
 |[BKG](https://afx.kwayisi.org/nse/bkg.html "BK Group Plc") |[BK Group Plc](https://afx.kwayisi.org/nse/bkg.html) |6 |63.75 |+2 |
-|[DTK](https://afx.kwayisi.org/nse/dtk.html "Diamond Trust Bank Kenya Ltd") |[Diamond Trust Bank Kenya Ltd](https://afx.kwayisi.org/nse/dtk.html) |965 |183.00 |+3 |
-|[FMLY](https://afx.kwayisi.org/nse/fmly.html "Family Bank Limited") |[Family Bank Limited](https://afx.kwayisi.org/nse/fmly.html) |428 |27.50 |+0.5 |
-|[HFCB](https://afx.kwayisi.org/nse/hfcb.html "HFCB Group Plc") |[HFCB Group Plc](https://afx.kwayisi.org/nse/hfcb.html) |159 |13.15 |+0.05 |
-|[KPC](https://afx.kwayisi.org/nse/kpc.html "Kenya Pipeline Company Plc") |[Kenya Pipeline Company Plc](https://afx.kwayisi.org/nse/kpc.html) |12,331 |10.05 |-0.15 |
-|[KEGN](https://afx.kwayisi.org/nse/kegn.html "Kenya Electricity Generating Company Plc") |[Kenya Electricity Generating Company Plc](https://afx.kwayisi.org/nse/kegn.html) |20,251 |9.64 |+0 |
-|[KPLC](https://afx.kwayisi.org/nse/kplc.html "Kenya Power and Lighting Company Plc") |[Kenya Power and Lighting Company Plc](https://afx.kwayisi.org/nse/kplc.html) |26,806 |20.55 |-0.05 |
+|[DTK](https://afx.kwayisi.org/nse/dtk.html "Diamond Trust Bank Kenya Ltd") |[Diamond Trust Bank Kenya Ltd](https://afx.kwayisi.org/nse/dtk.html) |1,082 |183.00 |+3 |
+|[FMLY](https://afx.kwayisi.org/nse/fmly.html "Family Bank Limited") |[Family Bank Limited](https://afx.kwayisi.org/nse/fmly.html) |42,467 |27.00 |+0 |
+|[HFCB](https://afx.kwayisi.org/nse/hfcb.html "HFCB Group Plc") |[HFCB Group Plc](https://afx.kwayisi.org/nse/hfcb.html) |3,709 |13.05 |-0.05 |
+|[KPC](https://afx.kwayisi.org/nse/kpc.html "Kenya Pipeline Company Plc") |[Kenya Pipeline Company Plc](https://afx.kwayisi.org/nse/kpc.html) |12,623 |10.10 |-0.1 |
+|[KEGN](https://afx.kwayisi.org/nse/kegn.html "Kenya Electricity Generating Company Plc") |[Kenya Electricity Generating Company Plc](https://afx.kwayisi.org/nse/kegn.html) |32,463 |9.62 |-0.02 |
+|[KPLC](https://afx.kwayisi.org/nse/kplc.html "Kenya Power and Lighting Company Plc") |[Kenya Power and Lighting Company Plc](https://afx.kwayisi.org/nse/kplc.html) |29,254 |20.60 |+0 |
 |[TOTL](https://afx.kwayisi.org/nse/totl.html "TotalEnergies Marketing Kenya Plc") |[TotalEnergies Marketing Kenya Plc](https://afx.kwayisi.org/nse/totl.html) |85 |44.80 |+0 |
-|[UMME](https://afx.kwayisi.org/nse/umme.html "Umeme Ltd") |[Umeme Ltd](https://afx.kwayisi.org/nse/umme.html) |793 |6.26 |+0 |
-|[BRIT](https://afx.kwayisi.org/nse/brit.html "Britam Holdings Plc") |[Britam Holdings Plc](https://afx.kwayisi.org/nse/brit.html) |543 |17.85 |-0.15 |
-|[JUB](https://afx.kwayisi.org/nse/jub.html "Jubilee Holdings Ltd") |[Jubilee Holdings Ltd](https://afx.kwayisi.org/nse/jub.html) |2 |390.00 |+0 |
-|[KNRE](https://afx.kwayisi.org/nse/knre.html "Kenya Re-Insurance Corporation Ltd") |[Kenya Re-Insurance Corporation Ltd](https://afx.kwayisi.org/nse/knre.html) |23,222 |4.00 |+0.02 |
-|[CIC](https://afx.kwayisi.org/nse/cic.html "CIC Insurance Group Ltd") |[CIC Insurance Group Ltd](https://afx.kwayisi.org/nse/cic.html) |8,956 |4.37 |+0.01 |
-|[SLAM](https://afx.kwayisi.org/nse/slam.html "Sanlam Allianz Holdings (Kenya) Plc") |[Sanlam Allianz Holdings (Kenya) Plc](https://afx.kwayisi.org/nse/slam.html) |200 |9.60 |+0.6 |
+|[UMME](https://afx.kwayisi.org/nse/umme.html "Umeme Ltd") |[Umeme Ltd](https://afx.kwayisi.org/nse/umme.html) |807 |6.26 |+0 |
+|[BRIT](https://afx.kwayisi.org/nse/brit.html "Britam Holdings Plc") |[Britam Holdings Plc](https://afx.kwayisi.org/nse/brit.html) |1,045 |17.90 |-0.1 |
+|[JUB](https://afx.kwayisi.org/nse/jub.html "Jubilee Holdings Ltd") |[Jubilee Holdings Ltd](https://afx.kwayisi.org/nse/jub.html) |50 |390.00 |+0 |
+|[KNRE](https://afx.kwayisi.org/nse/knre.html "Kenya Re-Insurance Corporation Ltd") |[Kenya Re-Insurance Corporation Ltd](https://afx.kwayisi.org/nse/knre.html) |30,453 |4.00 |+0.02 |
+|[CIC](https://afx.kwayisi.org/nse/cic.html "CIC Insurance Group Ltd") |[CIC Insurance Group Ltd](https://afx.kwayisi.org/nse/cic.html) |20,792 |4.37 |+0.01 |
+|[SLAM](https://afx.kwayisi.org/nse/slam.html "Sanlam Allianz Holdings (Kenya) Plc") |[Sanlam Allianz Holdings (Kenya) Plc](https://afx.kwayisi.org/nse/slam.html) |300 |9.56 |+0.56 |
 |[LBTY](https://afx.kwayisi.org/nse/lbty.html "Liberty Kenya Holdings Ltd") |[Liberty Kenya Holdings Ltd](https://afx.kwayisi.org/nse/lbty.html) |215 |9.16 |+0.14 |
-|[EABL](https://afx.kwayisi.org/nse/eabl.html "East African Breweries Ltd") |[East African Breweries Ltd](https://afx.kwayisi.org/nse/eabl.html) |281 |274.50 |+0 |
-|[BAT](https://afx.kwayisi.org/nse/bat.html "British American Tobacco Kenya Plc") |[British American Tobacco Kenya Plc](https://afx.kwayisi.org/nse/bat.html) |299 |490.00 |+1 |
-|[CARB](https://afx.kwayisi.org/nse/carb.html "Carbacid Investments Plc") |[Carbacid Investments Plc](https://afx.kwayisi.org/nse/carb.html) |848 |33.95 |+0 |
-|[UNGA](https://afx.kwayisi.org/nse/unga.html "Unga Group Ltd") |[Unga Group Ltd](https://afx.kwayisi.org/nse/unga.html) |30 |34.20 |+0.75 |
-|[EVRD](https://afx.kwayisi.org/nse/evrd.html "Eveready East Africa Ltd") |[Eveready East Africa Ltd](https://afx.kwayisi.org/nse/evrd.html) |3,439 |0.95 |+0.01 |
-|[BOC](https://afx.kwayisi.org/nse/boc.html "BOC Kenya Plc") |[BOC Kenya Plc](https://afx.kwayisi.org/nse/boc.html) |2 |172.00 |+0 |
-|[FTGH](https://afx.kwayisi.org/nse/ftgh.html "Flame Tree Group Holdings Ltd") |[Flame Tree Group Holdings Ltd](https://afx.kwayisi.org/nse/ftgh.html) |836 |2.10 |-0.04 |
-|[KQ](https://afx.kwayisi.org/nse/kq.html "Kenya Airways Plc") |[Kenya Airways Plc](https://afx.kwayisi.org/nse/kq.html) |2,922 |5.06 |+0 |
-|[NMG](https://afx.kwayisi.org/nse/nmg.html "Nation Media Group Plc") |[Nation Media Group Plc](https://afx.kwayisi.org/nse/nmg.html) |5 |13.30 |+0.6 |
-|[SCAN](https://afx.kwayisi.org/nse/scan.html "WPP ScanGroup Plc") |[WPP ScanGroup Plc](https://afx.kwayisi.org/nse/scan.html) |775 |1.86 |+0.04 |
+|[EABL](https://afx.kwayisi.org/nse/eabl.html "East African Breweries Ltd") |[East African Breweries Ltd](https://afx.kwayisi.org/nse/eabl.html) |319 |274.50 |+0 |
+|[BAT](https://afx.kwayisi.org/nse/bat.html "British American Tobacco Kenya Plc") |[British American Tobacco Kenya Plc](https://afx.kwayisi.org/nse/bat.html) |315 |495.00 |+6 |
+|[CARB](https://afx.kwayisi.org/nse/carb.html "Carbacid Investments Plc") |[Carbacid Investments Plc](https://afx.kwayisi.org/nse/carb.html) |3,848 |34.00 |+0.05 |
+|[UNGA](https://afx.kwayisi.org/nse/unga.html "Unga Group Ltd") |[Unga Group Ltd](https://afx.kwayisi.org/nse/unga.html) |66 |34.20 |+0.75 |
+|[EVRD](https://afx.kwayisi.org/nse/evrd.html "Eveready East Africa Ltd") |[Eveready East Africa Ltd](https://afx.kwayisi.org/nse/evrd.html) |4,050 |0.94 |+0 |
+|[BOC](https://afx.kwayisi.org/nse/boc.html "BOC Kenya Plc") |[BOC Kenya Plc](https://afx.kwayisi.org/nse/boc.html) |3 |172.00 |+0 |
+|[FTGH](https://afx.kwayisi.org/nse/ftgh.html "Flame Tree Group Holdings Ltd") |[Flame Tree Group Holdings Ltd](https://afx.kwayisi.org/nse/ftgh.html) |848 |2.10 |-0.04 |
+|[KQ](https://afx.kwayisi.org/nse/kq.html "Kenya Airways Plc") |[Kenya Airways Plc](https://afx.kwayisi.org/nse/kq.html) |3,338 |5.20 |+0.14 |
+|[NMG](https://afx.kwayisi.org/nse/nmg.html "Nation Media Group Plc") |[Nation Media Group Plc](https://afx.kwayisi.org/nse/nmg.html) |4,965 |12.60 |-0.1 |
+|[SCAN](https://afx.kwayisi.org/nse/scan.html "WPP ScanGroup Plc") |[WPP ScanGroup Plc](https://afx.kwayisi.org/nse/scan.html) |776 |1.86 |+0.04 |
 |[SGL](https://afx.kwayisi.org/nse/sgl.html "Standard Group Plc") |[Standard Group Plc](https://afx.kwayisi.org/nse/sgl.html) |8 |5.60 |-0.06 |
 |[LKL](https://afx.kwayisi.org/nse/lkl.html "Longhorn Publishers Plc") |[Longhorn Publishers Plc](https://afx.kwayisi.org/nse/lkl.html) |420 |2.49 |+0.18 |
-|[UCHM](https://afx.kwayisi.org/nse/uchm.html "Uchumi Supermarket Plc") |[Uchumi Supermarket Plc](https://afx.kwayisi.org/nse/uchm.html) |183,490 |1.60 |+0.1 |
-|[HAFR](https://afx.kwayisi.org/nse/hafr.html "Home Afrika Ltd") |[Home Afrika Ltd](https://afx.kwayisi.org/nse/hafr.html) |82,924 |1.00 |+0 |
-|[XPRS](https://afx.kwayisi.org/nse/xprs.html "Express Kenya Plc") |[Express Kenya Plc](https://afx.kwayisi.org/nse/xprs.html) |516 |7.00 |-0.14 |
+|[UCHM](https://afx.kwayisi.org/nse/uchm.html "Uchumi Supermarket Plc") |[Uchumi Supermarket Plc](https://afx.kwayisi.org/nse/uchm.html) |217,041 |1.59 |+0.09 |
+|[HAFR](https://afx.kwayisi.org/nse/hafr.html "Home Afrika Ltd") |[Home Afrika Ltd](https://afx.kwayisi.org/nse/hafr.html) |91,131 |0.99 |-0.01 |
+|[XPRS](https://afx.kwayisi.org/nse/xprs.html "Express Kenya Plc") |[Express Kenya Plc](https://afx.kwayisi.org/nse/xprs.html) |518 |7.60 |+0.46 |
 |[TPSE](https://afx.kwayisi.org/nse/tpse.html "TPS Eastern Africa (Serena) Ltd") |[TPS Eastern Africa (Serena) Ltd](https://afx.kwayisi.org/nse/tpse.html) |1,513 |16.55 |+0 |
-|[NBV](https://afx.kwayisi.org/nse/nbv.html "Nairobi Business Ventures Ltd") |[Nairobi Business Ventures Ltd](https://afx.kwayisi.org/nse/nbv.html) |362 |1.26 |+0.02 |
-|[QMRT](https://afx.kwayisi.org/nse/qmrt.html "Quick Mart Plc") |[Quick Mart Plc](https://afx.kwayisi.org/nse/qmrt.html) |9,386 |7.50 |+0 |
+|[NBV](https://afx.kwayisi.org/nse/nbv.html "Nairobi Business Ventures Ltd") |[Nairobi Business Ventures Ltd](https://afx.kwayisi.org/nse/nbv.html) |1,372 |1.26 |+0.02 |
+|[QMRT](https://afx.kwayisi.org/nse/qmrt.html "Quick Mart Plc") |[Quick Mart Plc](https://afx.kwayisi.org/nse/qmrt.html) |20,038 |7.78 |+0.28 |
+|[BAMB](https://afx.kwayisi.org/nse/bamb.html "Bamburi Cement Ltd") |[Bamburi Cement Ltd](https://afx.kwayisi.org/nse/bamb.html) | |54.00 |-2.5 |
 |[PORT](https://afx.kwayisi.org/nse/port.html "East African Portland Cement Ltd") |[East African Portland Cement Ltd](https://afx.kwayisi.org/nse/port.html) |430 |110.00 |+7.75 |
-|[CRWN](https://afx.kwayisi.org/nse/crwn.html "Crown Paints Kenya Plc") |[Crown Paints Kenya Plc](https://afx.kwayisi.org/nse/crwn.html) |338 |58.75 |-1.25 |
-|[CGEN](https://afx.kwayisi.org/nse/cgen.html "Car and General (K) Ltd") |[Car and General (K) Ltd](https://afx.kwayisi.org/nse/cgen.html) |10 |251.25 |-14.25 |
+|[CRWN](https://afx.kwayisi.org/nse/crwn.html "Crown Paints Kenya Plc") |[Crown Paints Kenya Plc](https://afx.kwayisi.org/nse/crwn.html) |520 |58.75 |-1.25 |
+|[CABL](https://afx.kwayisi.org/nse/cabl.html "East African Cables Plc") |[East African Cables Plc](https://afx.kwayisi.org/nse/cabl.html) | |1.71 |-0.02 |
+|[CGEN](https://afx.kwayisi.org/nse/cgen.html "Car and General (K) Ltd") |[Car and General (K) Ltd](https://afx.kwayisi.org/nse/cgen.html) |20 |252.00 |-13.5 |
 |[SMER](https://afx.kwayisi.org/nse/smer.html "Sameer Africa Plc") |[Sameer Africa Plc](https://afx.kwayisi.org/nse/smer.html) |30 |15.50 |-0.1 |
 |[KUKZ](https://afx.kwayisi.org/nse/kukz.html "Kakuzi Plc") |[Kakuzi Plc](https://afx.kwayisi.org/nse/kukz.html) |15 |432.75 |+0 |
 |[SASN](https://afx.kwayisi.org/nse/sasn.html "Sasini Plc") |[Sasini Plc](https://afx.kwayisi.org/nse/sasn.html) |6,525 |21.70 |-0.3 |
 |[KAPC](https://afx.kwayisi.org/nse/kapc.html "Kapchorua Tea Kenya Plc") |[Kapchorua Tea Kenya Plc](https://afx.kwayisi.org/nse/kapc.html) |811 |328.00 |-7 |
 |[WTK](https://afx.kwayisi.org/nse/wtk.html "Williamson Tea Kenya Plc") |[Williamson Tea Kenya Plc](https://afx.kwayisi.org/nse/wtk.html) |52 |164.00 |+3.5 |
-|[LIMT](https://afx.kwayisi.org/nse/limt.html "Limuru Tea Plc") |[Limuru Tea Plc](https://afx.kwayisi.org/nse/limt.html) |14 |560.00 |+5 |
+|[LIMT](https://afx.kwayisi.org/nse/limt.html "Limuru Tea Plc") |[Limuru Tea Plc](https://afx.kwayisi.org/nse/limt.html) |18 |555.00 |+0 |
 |[EGAD](https://afx.kwayisi.org/nse/egad.html "Eaagads Ltd") |[Eaagads Ltd](https://afx.kwayisi.org/nse/egad.html) |2 |27.60 |+1.1 |
-|[AMAC](https://afx.kwayisi.org/nse/amac.html "Africa Mega Agricorp Plc") |[Africa Mega Agricorp Plc](https://afx.kwayisi.org/nse/amac.html) |137 |298.00 |-1 |
-|[CTUM](https://afx.kwayisi.org/nse/ctum.html "Centum Investment Company Plc") |[Centum Investment Company Plc](https://afx.kwayisi.org/nse/ctum.html) |27 |17.00 |-0.15 |
-|[OCH](https://afx.kwayisi.org/nse/och.html "Olympia Capital Holdings Ltd") |[Olympia Capital Holdings Ltd](https://afx.kwayisi.org/nse/och.html) |10 |9.60 |+0.12 |
+|[AMAC](https://afx.kwayisi.org/nse/amac.html "Africa Mega Agricorp Plc") |[Africa Mega Agricorp Plc](https://afx.kwayisi.org/nse/amac.html) |147 |298.00 |-1 |
+|[CTUM](https://afx.kwayisi.org/nse/ctum.html "Centum Investment Company Plc") |[Centum Investment Company Plc](https://afx.kwayisi.org/nse/ctum.html) |177 |17.00 |-0.15 |
+|[TCL](https://afx.kwayisi.org/nse/tcl.html "Trans-Century Plc") |[Trans-Century Plc](https://afx.kwayisi.org/nse/tcl.html) | |1.12 |-0.08 |
+|[OCH](https://afx.kwayisi.org/nse/och.html "Olympia Capital Holdings Ltd") |[Olympia Capital Holdings Ltd](https://afx.kwayisi.org/nse/och.html) |40 |9.10 |-0.38 |
 |[KURV](https://afx.kwayisi.org/nse/kurv.html "Kurwitu Ventures Ltd") |[Kurwitu Ventures Ltd](https://afx.kwayisi.org/nse/kurv.html) |1 |1230.00 |+0 |
-|[NSE](https://afx.kwayisi.org/nse/nse.html "Nairobi Securities Exchange Plc") |[Nairobi Securities Exchange Plc](https://afx.kwayisi.org/nse/nse.html) |563 |33.20 |+0 |
-|[SKL](https://afx.kwayisi.org/nse/skl.html "Shri Krishana Overseas Plc") |[Shri Krishana Overseas Plc](https://afx.kwayisi.org/nse/skl.html) |55 |12.55 |+0 |
+|[NSE](https://afx.kwayisi.org/nse/nse.html "Nairobi Securities Exchange Plc") |[Nairobi Securities Exchange Plc](https://afx.kwayisi.org/nse/nse.html) |3,603 |33.20 |+0 |
+|[SKL](https://afx.kwayisi.org/nse/skl.html "Shri Krishana Overseas Plc") |[Shri Krishana Overseas Plc](https://afx.kwayisi.org/nse/skl.html) |70 |12.55 |+0 |
+|[LAPR](https://afx.kwayisi.org/nse/lapr.html "LAPTrust Imara Income-REIT") |[LAPTrust Imara Income-REIT](https://afx.kwayisi.org/nse/lapr.html) | |20.00 |+0 |
 |[TRFC](https://afx.kwayisi.org/nse/trfc.html "Two Rivers International Finance & Innovation Center") |[Two Rivers International Finance & Innovation Center](https://afx.kwayisi.org/nse/trfc.html) |60,000 |1.23 |-0.02 |
+|[ALP](https://afx.kwayisi.org/nse/alp.html "Africa Logistics Properties Industrial I-REIT") |[Africa Logistics Properties Industrial I-REIT](https://afx.kwayisi.org/nse/alp.html) | |1.02 |+0 |
 |[DNTE](https://afx.kwayisi.org/nse/dnte.html "Dangote Petroleum Refinery & Petrochemicals GDR") |[Dangote Petroleum Refinery & Petrochemicals GDR](https://afx.kwayisi.org/nse/dnte.html) | |59.75 |+0.25 |
+|[HBE](https://afx.kwayisi.org/nse/hbe.html "Homeboyz Entertainment Plc") |[Homeboyz Entertainment Plc](https://afx.kwayisi.org/nse/hbe.html) | |4.66 |+0 |
 |[GLD](https://afx.kwayisi.org/nse/gld.html "ABSA NewGold ETF") |[ABSA NewGold ETF](https://afx.kwayisi.org/nse/gld.html) |2 |4485.00 |-5 |
 |[SMWF](https://afx.kwayisi.org/nse/smwf.html "Satrix MSCI World Feeder ETF") |[Satrix MSCI World Feeder ETF](https://afx.kwayisi.org/nse/smwf.html) |107 |920.00 |+0 |
-|[WSAB](https://afx.kwayisi.org/nse/wsab.html "WSA Banking Index ETF") |[WSA Banking Index ETF](https://afx.kwayisi.org/nse/wsab.html) |225,604 |14.50 |+0.25 |
+|[WSAB](https://afx.kwayisi.org/nse/wsab.html "WSA Banking Index ETF") |[WSA Banking Index ETF](https://afx.kwayisi.org/nse/wsab.html) |232,079 |14.45 |+0.2 |
+|[DCON](https://afx.kwayisi.org/nse/dcon.html "Deacons (East Africa) Plc") |[Deacons (East Africa) Plc](https://afx.kwayisi.org/nse/dcon.html) | |0.45 |+0 |
