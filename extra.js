@@ -114,6 +114,7 @@ function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function hash(p){var h=5381,s='nse'+p;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return String(h)}
 function lock(){
 if(!get()||$('#lockbox'))return;
+try{if(sessionStorage.getItem('nse-open'))return}catch(e){}
 var st=document.createElement('style');st.textContent=
 '#lockbox{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:var(--ink);background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(var(--acc-rgb),.18),transparent 70%),radial-gradient(ellipse 90% 40% at 50% 100%,rgba(var(--glow-rgb),.22),transparent 70%),var(--bg);transition:opacity .35s}'
 +'#lockbox svg{width:100%;max-width:340px;height:120px;overflow:visible}#lkLine{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}#lkDot{fill:var(--brand)}'
@@ -135,7 +136,7 @@ function dots(){[].forEach.call(d.querySelectorAll('#lkDots i'),function(x,i){x.
 d.querySelector('#lkPad').addEventListener('click',function(e){
 var k=e.target.dataset.k;if(k===undefined||v.length>3)return;
 v=k==='⌫'?v.slice(0,-1):v+k;dots();if(v.length<4)return;
-if(hash(v)===get()){level=5;setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},350)},300)}
+if(hash(v)===get()){level=5;try{sessionStorage.setItem('nse-open','1')}catch(e){}setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},350)},300)}
 else{d.classList.add('bad');level=112;toast('Wrong PIN');setTimeout(function(){d.classList.remove('bad');v='';dots()},600)}
 });
 var rec=null;try{rec=localStorage.getItem(REC)}catch(e){}
@@ -151,7 +152,7 @@ d.remove();render();toast('PIN removed. Set a new one in Settings')});
 }
 /* remember the current colours for the opening animation */
 setInterval(function(){try{var c=getComputedStyle(document.documentElement);localStorage.setItem('nse-splash',c.getPropertyValue('--bg').trim()+'|'+c.getPropertyValue('--brand').trim())}catch(e){}},3000);
-var away=0;document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
+var away=0;document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000){try{sessionStorage.removeItem('nse-open')}catch(e){}lock()}});
 /* settings card */
 var prev=window.st;
 window.st=function(){var on=!!get();return prev()+'<div class="card"><b>Tools</b><div style="margin-top:8px"><button class="ghost" id="xCsv">Download statement</button> <button class="ghost" id="xShare">Share this app</button></div><label>'+(on?'App lock is on. Enter your PIN to turn it off':'App lock: choose a 4-digit PIN')+'</label><input id="xPin" type="password" inputmode="numeric" maxlength="4">'+(on?'':'<label>Recovery word, in case you forget the PIN</label><input id="xRec" autocomplete="off">')+'<div style="margin-top:8px"><button class="btn" id="xLock">'+(on?'Turn lock off':'Turn lock on')+'</button></div></div>'};
