@@ -41,7 +41,8 @@ window.NSE_STATUS = window.NSE_STATUS || { susp: [], warn: {}, hide: [] };
 :root[data-theme="dark"],:root[data-theme="light"]{${V}}
 html{background:var(--bg)}
 body{font-family:Outfit,Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:110px;background:radial-gradient(ellipse 90% 24% at 50% 0%,rgba(var(--acc-rgb),.12),transparent 70%),radial-gradient(ellipse 80% 30% at 50% 100%,rgba(var(--glow-rgb),.28),transparent 72%),var(--bg);background-attachment:fixed}
-body::before{content:'nse tracker';display:block;text-align:center;font:700 26px Quicksand,Outfit,sans-serif;letter-spacing:-.5px;color:#fff;padding:18px 0 10px}
+:root{padding-top:0!important}
+body::before{content:'nse tracker';display:block;text-align:center;font:700 26px Quicksand,Outfit,sans-serif;letter-spacing:-.5px;color:#fff;padding:max(18px,env(safe-area-inset-top,0px)) 0 10px}
 body>div:first-child{position:static!important;display:block!important;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 8px;padding:6px 14px!important;border-radius:20px;border:1px solid #FF8A7A;background:rgba(var(--bg-rgb),.6)!important;color:#FF8A7A!important;font-size:11px!important;font-weight:600;letter-spacing:.8px;line-height:1.35;text-transform:uppercase}
 body>div:first-child[style*="22, 163, 74"]{border-color:var(--up);color:var(--up)!important}
 h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:8px 0 14px;color:#fff}
