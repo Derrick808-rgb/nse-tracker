@@ -7,7 +7,7 @@ const LIBS = 'nse-libs-v1';
 const SLOW_MS = 4000;       // app files: use the saved copy if the network takes longer than this
 const SLOW_DATA_MS = 8000;  // data files
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './badge-96.png',
-  './ui.js', './watchlist.js', './insights.js', './trade.js', './graphs.js', './divcheck.js', './safety.js', './cloud.js', './push.js',
+  './ui.js', './watchlist.js', './insights.js', './trade.js', './graphs.js', './divcheck.js', './safety.js', './cloud.js', './push.js', './extra.js',
   './tickers.json', './holidays.json', './prices.json', './prices.txt', './news.json', './dividends.json'];
 
 self.addEventListener('install', (e) => {
