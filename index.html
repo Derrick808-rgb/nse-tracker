@@ -46,6 +46,14 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
 <script>setTimeout(function(){document.documentElement.classList.add('ready')},2500)</script>
 </head>
 <body>
+<script>
+(function(){var c=['#0D110F','#2EE59D'];try{var s=localStorage.getItem('nse-splash');if(s)c=s.split('|')}catch(e){}
+var d=document.createElement('div');d.id='splash';d.style.cssText='position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s;background:'+c[0]+';color:'+c[1];
+d.innerHTML='<style>#splash rect{transform-box:fill-box;transform-origin:bottom;animation:spB .5s backwards}#splash polyline{stroke-dasharray:260;animation:spL 1.2s ease-out backwards}@keyframes spB{from{transform:scaleY(0)}}@keyframes spL{from{stroke-dashoffset:260}}</style><svg width="160" height="120" viewBox="0 0 160 120" fill="currentColor">'
++[[14,30],[46,48],[78,40],[110,70]].map(function(b,i){return '<rect x="'+b[0]+'" y="'+(112-b[1])+'" width="20" height="'+b[1]+'" rx="5" opacity=".3" style="animation-delay:'+i*.15+'s"/>'}).join('')
++'<polyline points="14,86 52,56 86,68 142,14" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font:700 26px Quicksand,sans-serif;color:#fff">nse tracker</b>';
+document.documentElement.appendChild(d);setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},400)},1500)})();
+</script>
   <script>
 (function () {
   var FIXED = {
