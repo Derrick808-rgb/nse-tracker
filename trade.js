@@ -30,7 +30,7 @@ return h+'</div>';
 function alertHTML(t){
 var pr=S.prices[t],cur=pr&&pr.p?pr.p:null;
 var L=(S.alerts||[]).filter(function(a){return a.t===t&&!a.hit}).map(function(a){return '<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+(a.dir==='b'?'Falls to':'Rises to')+' <b>KES '+f(a.price)+'</b></span><button class="ghost" data-pdel="'+a.id+'" data-pt="'+t+'">Delete</button></div>'}).join('');
-return '<h2>Price alert</h2><div class="card"><div class="mute">'+(cur?'Now KES '+f(cur)+'. ':'')+'You get a message when the price reaches your target while the app is open.</div><div style="display:flex;gap:8px;margin:8px 0"><select id="pal-d" style="flex:1.2"><option value="b">Falls to</option><option value="a">Rises to</option></select><input id="pal-p" type="number" inputmode="decimal" placeholder="KES" style="flex:1"></div><button class="btn" data-addal="'+t+'">Add alert</button>'+L+'</div>';
+return '<h2>Price alert</h2><div class="card"><div class="mute">'+(cur?'Now KES '+f(cur)+'. ':'')+'Turn on Phone alerts in Settings to hear about it when the app is closed.</div><div style="display:flex;gap:8px;margin:8px 0"><select id="pal-d" style="flex:1.2"><option value="b">Falls to</option><option value="a">Rises to</option></select><input id="pal-p" type="number" inputmode="decimal" placeholder="KES" style="flex:1"></div><button class="btn" data-addal="'+t+'">Add alert</button>'+L+'</div>';
 }
 window.openInfo=function(t){
 oi(t);
