@@ -185,3 +185,41 @@ if(pushed>0)pushed--;
 if(open())sh.classList.remove('show');else if(tab!=='pf'){tab='pf';render()}
 });
 })();
+
+// price history saved online, so trends come back after a reinstall
+(function(){
+var H=null,sig='';
+function ts(d){return Date.parse(d+'T15:00:00+03:00')}
+function dayOf(t){return new Date(t+3*36e5).toISOString().slice(0,10)}
+function apply(){
+var days=Object.keys(H).sort(),codes={};
+days.forEach(function(d){for(var t in H[d].p)codes[t]=1;if(H[d].nasi){S.nasi=S.nasi||{};if(!S.nasi[d])S.nasi[d]=H[d].nasi}});
+Object.keys(codes).forEach(function(t){
+var s=S.prices[t]||(S.prices[t]={hist:[]}),by={};
+days.forEach(function(d){if(H[d].p[t])by[d]=[ts(d),H[d].p[t]]});
+(s.hist||[]).forEach(function(x){by[dayOf(x[0])]=x});
+s.hist=Object.keys(by).sort().map(function(d){return by[d]}).slice(-30);
+if(!s.p){s.p=s.hist[s.hist.length-1][1]}
+});
+/* rebuild the portfolio graph from your trades and the closing prices */
+var all=S.trades,snaps=S.snaps||(S.snaps={});
+Object.keys(snaps).forEach(function(d){if(snaps[d].h)delete snaps[d]});
+try{days.forEach(function(d){
+if(snaps[d])return;
+S.trades=all.filter(function(x){return x.d<=d});if(!S.trades.length)return;
+var o={inv:0,tot:0,by:{},h:1};
+holdings().list.forEach(function(h){var p=H[d].p[h.t],v=p?h.q*p:h.c;o.tot+=v;o.inv+=h.c;o.by[h.t]=[v,h.c]});
+if(o.inv)snaps[d]=o;
+})}finally{S.trades=all}
+save();
+}
+function check(){
+if(!H)return;
+var now=S.trades.map(function(x){return x.id}).join()+'|'+Object.keys(S.prices).length;
+if(now===sig)return;
+apply();sig=S.trades.map(function(x){return x.id}).join()+'|'+Object.keys(S.prices).length;
+var a=document.activeElement,sh=$('#sheet');
+if((tab==='pf'||tab==='mk')&&!(sh&&sh.classList.contains('show'))&&!(a&&a.tagName==='INPUT'))render();
+}
+fetch('history.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){H=j.days;check();setInterval(check,3000)}).catch(function(){});
+})();
