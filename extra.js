@@ -1,0 +1,71 @@
+// extra.js: broker rates, trade checks, trade notes, monthly summary, graph ranges
+(function(){
+var NAMES=['Hisa','Dosikaa','ABC Capital','AIB-AXYS Africa','Dyer & Blair','Faida Investment Bank','Genghis Capital','Kingdom Securities','NCBA Investment Bank','SBG Securities','Standard Investment Bank','Sterling Capital'];
+var note='';
+function h(s){return esc(s==null?'':s)}
+
+/* ---- broker rates ---- */
+function brokerCard(){
+var B=S.brokers||{},cur=S.broker||'',r=((S.rate||0.0134)*100).toFixed(2),d=S.dtax===undefined?5:S.dtax;
+return '<div class="card"><b>Broker and tax rates</b><div class="mute" style="font-size:12px;margin:4px 0">Type your stockbroker or investment bank, enter its rates, then save. Tap a saved name to switch. Check the rates with the firm.</div>'
++Object.keys(B).map(function(n){return '<button class="ghost" data-bpick="'+h(n)+'" style="margin:4px 6px 0 0">'+(n===cur?'✓ ':'')+h(n)+'</button>'}).join('')
++'<label>Stockbroker or investment bank</label><input id="bN" list="bl" value="'+h(cur)+'"><datalist id="bl">'+NAMES.map(function(n){return '<option value="'+h(n)+'">'}).join('')+'</datalist>'
++'<label>Broker fee and levies per trade (%)</label><input id="bR" type="number" inputmode="decimal" step="0.01" value="'+r+'">'
++'<label>Tax on dividends (%). Set by tax law, not by your broker</label><input id="bT" type="number" inputmode="decimal" step="0.1" value="'+d+'">'
++'<div style="margin-top:10px"><button class="btn" id="bSave">Save rates</button></div></div>';
+}
+var ost=window.st;
+window.st=function(){return ost().replace(/<div class='card'><b>Money defaults<\/b>[\s\S]*?id='ssave'>Save settings<\/button><\/div><\/div>/,brokerCard)};
+function use(n){var b=S.brokers[n];S.broker=n;S.rate=b.rate;S.dtax=b.dtax;save();render();toast('Using '+n+' rates')}
+
+/* ---- never sell before you buy ---- */
+function valid(list){
+var q={};return list.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id-b.id}).every(function(x){q[x.t]=(q[x.t]||0)+(x.s==='buy'?x.q:-x.q);return q[x.t]>-0.000001});
+}
+document.addEventListener('input',function(e){if(e.target.id==='tnote')note=e.target.value});
+document.addEventListener('click',function(e){
+var el=e.target.closest('#save,#qSave,#dd,#bSave,[data-bpick],[data-gr]');if(!el)return;
+function stop(){e.preventDefault();e.stopImmediatePropagation()}
+if(el.dataset.bpick){stop();use(el.dataset.bpick);return}
+if(el.dataset.gr){stop();S.gr=+el.dataset.gr;save();render();return}
+if(el.id==='bSave'){stop();var n=$('#bN').value.trim(),r=parseFloat($('#bR').value),t=parseFloat($('#bT').value);
+if(!n||!(r>=0&&r<20)||!(t>=0&&t<100)){toast('Enter a name and both rates');return}
+(S.brokers=S.brokers||{})[n]={rate:r/100,dtax:t};use(n);return}
+if(el.id==='dd'){var rest=S.trades.filter(function(x){return String(x.id)!==el.dataset.id});
+if(valid(S.trades)&&!valid(rest)){stop();toast('Delete the later sale first: it uses these shares')}return}
+/* save buttons */
+var quick=el.id==='qSave',code=quick?el.dataset.tk:($('#fT')||{}).value,qty=parseFloat(($(quick?'#qQ':'#fQ')||{}).value),date=($(quick?'#qD':'#fD')||{}).value,s=quick?el.dataset.s:side;
+code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+if(s==='sell'&&qty>0&&date&&!valid(S.trades.concat([{id:Date.now(),s:'sell',t:code,q:qty,d:date}]))){stop();toast('You did not own that many '+code+' shares on that date');return}
+var before=S.trades.length,text=note.trim();
+setTimeout(function(){if(S.trades.length<=before)return;var x=S.trades[S.trades.length-1];if(text)x.n=text.slice(0,200);note='';var b=(S.brokers||{})[S.broker];if(b)S.rate=b.rate;save()},0);
+},true);
+
+/* ---- note box and saved notes ---- */
+new MutationObserver(function(){
+var fee=$('#fF')||$('#qF');
+if(fee&&!$('#tnote'))fee.insertAdjacentHTML('afterend','<label>Note: why this trade? (optional)</label><input id="tnote" maxlength="200" value="'+h(note)+'">');
+[].forEach.call(document.querySelectorAll('[data-del]:not([data-n])'),function(b){
+b.setAttribute('data-n','1');var x=S.trades.filter(function(t){return String(t.id)===b.dataset.del})[0],box=b.parentNode.firstElementChild;
+if(x&&x.n&&box&&box!==b)box.insertAdjacentHTML('beforeend','<div class="mute">“'+h(x.n)+'”</div>');
+});
+}).observe(document.body,{childList:true,subtree:true});
+
+/* ---- monthly summary ---- */
+function month(){
+var H=holdings(),m=today().slice(0,7),inn=0,out=0,div=0;
+S.trades.forEach(function(x){if(x.d.slice(0,7)===m){if(x.s==='buy')inn+=x.q*x.p+x.fee;else out+=x.q*x.p-x.fee}});
+(S.divs||[]).forEach(function(x){if(x.pd.slice(0,7)===m)div+=x.net});
+var ks=Object.keys(S.snaps||{}).sort(),old=ks.filter(function(k){return k.slice(0,7)<m}).pop()||ks[0];
+var now=0;H.list.forEach(function(o){var p=S.prices[o.t];now+=(p&&p.p?o.q*p.p:o.c)-o.c});
+var ch=old?now-(S.snaps[old].tot-S.snaps[old].inv):0;
+function row(a,v,sign){return '<div class="row" style="padding:4px 0"><span class="mute">'+a+'</span><b'+(sign?' class="'+(v>=0?'up':'down')+'"':'')+'>KES '+(sign&&v>0?'+':'')+f(v)+'</b></div>'}
+return '<div class="card"><b>This month</b>'+row('Money put in',inn)+(out?row('Money from selling',out):'')+row('Dividends received',div)+(old?row('Change in profit or loss on shares held',ch,true):'')+(old&&old.slice(0,7)===m?'<div class="mute" style="font-size:12px">Measured from '+dl(old)+'.</div>':'')+'</div>';
+}
+var og=window.growthCard;
+window.growthCard=function(){
+var seg='<div class="seg" style="margin:0 0 8px">'+[[7,'1W'],[30,'1M'],[0,'All']].map(function(a){return '<button data-gr="'+a[0]+'" class="'+((S.gr||0)===a[0]?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';
+return month()+seg+og();
+};
+render();
+})();
