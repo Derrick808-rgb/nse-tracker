@@ -79,3 +79,57 @@ return month()+seg+og();
 };
 render();
 })();
+
+// cost preview, statement, app lock, share
+(function(){
+var APK='https://github.com/Derrick808-rgb/nse-tracker/releases/latest/download/NSE-Tracker.apk';
+/* cost preview */
+function preview(){
+var box=$('#cprev'),quick=!!$('#qQ'),q=parseFloat(($(quick?'#qQ':'#fQ')||{}).value),p=parseFloat(($(quick?'#qP':'#fP')||{}).value),fe=$(quick?'#qF':'#fF');
+if(!fe){return}
+if(!box){fe.insertAdjacentHTML('afterend','<div id="cprev" class="mute" style="margin:8px 0"></div>');box=$('#cprev')}
+var s=quick?(($('#qSave')||{dataset:{}}).dataset.s):side,r=S.rate||0.0134,fee=parseFloat(fe.value),msg='';
+if(q>0&&p>0){if(!(fee>=0))fee=q*p*r;
+msg=s==='sell'?'Fee KES '+f(fee)+'. You receive about KES '+f(q*p-fee)+'.'
+:'Fee KES '+f(fee)+'. Total KES '+f(q*p+fee)+'. To break even when selling, the price must reach about KES '+f((q*p+fee)/q/(1-r))+'.'}
+if(box.textContent!==msg)box.textContent=msg;
+}
+document.addEventListener('input',preview);
+new MutationObserver(preview).observe(document.body,{childList:true,subtree:true});
+
+/* statement (opens in Sheets or Excel) */
+function cell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function statement(){
+var rows=[['Date','Type','Company','Shares','Price','Fee','Tax','Net KES','Note']];
+S.trades.forEach(function(x){rows.push([x.d,x.s,x.t,x.q,x.p,x.fee.toFixed(2),'',(x.s==='buy'?-(x.q*x.p+x.fee):x.q*x.p-x.fee).toFixed(2),x.n||''])});
+(S.divs||[]).forEach(function(x){rows.push([x.pd,'dividend',x.t,x.q,x.dps,'',(x.tax||0).toFixed(2),x.net.toFixed(2),''])});
+rows=[rows[0]].concat(rows.slice(1).sort(function(a,b){return a[0]<b[0]?-1:1}));
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')],{type:'text/csv'}));
+a.download='nse-statement-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Statement downloaded');
+}
+/* app lock: stays on this phone */
+var KEY='nse-pin';
+function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+function hash(p){var h=5381,s='nse'+p;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return String(h)}
+function lock(){
+if(!get()||$('#lockbox'))return;
+var d=document.createElement('div');d.id='lockbox';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0f17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px';
+d.innerHTML='<b style="color:#fff">Enter your PIN</b><input id="pinIn" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center">';
+document.body.appendChild(d);
+d.querySelector('input').addEventListener('input',function(){if(this.value.length<4)return;if(hash(this.value)===get())d.remove();else{this.value='';toast('Wrong PIN')}});
+}
+var away=0;document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
+/* settings card */
+var prev=window.st;
+window.st=function(){var on=!!get();return prev()+'<div class="card"><b>Tools</b><div style="margin-top:8px"><button class="ghost" id="xCsv">Download statement</button> <button class="ghost" id="xShare">Share this app</button></div><label>'+(on?'App lock is on. Enter your PIN to turn it off':'App lock: choose a 4-digit PIN')+'</label><input id="xPin" type="password" inputmode="numeric" maxlength="4"><div style="margin-top:8px"><button class="btn" id="xLock">'+(on?'Turn lock off':'Turn lock on')+'</button></div></div>'};
+document.addEventListener('click',function(e){
+var id=(e.target.closest('#xCsv,#xShare,#xLock')||{}).id;if(!id)return;
+if(id==='xCsv')statement();
+else if(id==='xShare'){var data={title:'NSE Tracker',text:'Track your NSE shares with this app',url:APK};
+if(navigator.share)navigator.share(data).catch(function(){});else navigator.clipboard.writeText(APK).then(function(){toast('Link copied')})}
+else{var v=$('#xPin').value;if(!/^\d{4}$/.test(v)){toast('Enter 4 digits');return}
+try{if(!get()){localStorage.setItem(KEY,hash(v));toast('App lock on')}else if(hash(v)===get()){localStorage.removeItem(KEY);toast('App lock off')}else{toast('Wrong PIN');return}}catch(x){toast('Could not save the PIN');return}
+render()}
+});
+lock();render();
+})();
