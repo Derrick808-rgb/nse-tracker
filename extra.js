@@ -167,3 +167,21 @@ render()}
 });
 lock();render();
 })();
+
+// phone back button: company page -> list -> Portfolio -> exit
+(function(){
+var pushed=0,skip=false,sh=$('#sheet');
+function open(){return !!sh&&sh.classList.contains('show')}
+function depth(){return (tab!=='pf'?1:0)+(open()?1:0)}
+function sync(){
+if(skip)return;var d=depth();
+while(pushed<d){history.pushState({nse:++pushed},'')}
+if(pushed>d){var n=pushed-d;pushed=d;skip=true;history.go(-n)}
+}
+document.addEventListener('click',function(){setTimeout(sync,0)},true);
+window.addEventListener('popstate',function(){
+if(skip){skip=false;sync();return}
+if(pushed>0)pushed--;
+if(open())sh.classList.remove('show');else if(tab!=='pf'){tab='pf';render()}
+});
+})();
