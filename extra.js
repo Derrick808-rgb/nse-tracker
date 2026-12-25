@@ -1,7 +1,17 @@
 // extra.js: broker rates, trade checks, trade notes, monthly summary, graph ranges
 (function(){
-var NAMES=['Hisa','Dosikaa','ABC Capital','AIB-AXYS Africa','Dyer & Blair','Faida Investment Bank','Genghis Capital','Kingdom Securities','NCBA Investment Bank','SBG Securities','Standard Investment Bank','Sterling Capital'];
+var NAMES=['Hisa','Dosikaa','ABC Capital','AIB-AXYS Africa','Dyer & Blair','EFG Hermes','Equity Investment Bank','KCB Investment Bank','Faida Investment Bank','Genghis Capital','Kingdom Securities','NCBA Investment Bank','SBG Securities','Standard Investment Bank','Sterling Capital'];
 var note='';
+/* total % per trade under KES 100,000, from public guides read 25 Dec 2026; 1 = a figure for that firm, 0 = estimate */
+var RATES={'Hisa':[1.34,1],'ABC Capital':[2.1,1],'Dyer & Blair':[2.13,1],'EFG Hermes':[2.1,1],'Faida Investment Bank':[2.1,1],'KCB Investment Bank':[2.1,1],'NCBA Investment Bank':[2.1,1],'SBG Securities':[2.12,1],'Sterling Capital':[2.1,1],'AIB-AXYS Africa':[1.63,1]};
+document.addEventListener('input',function(e){
+if(e.target.id!=='bN')return;
+var n=e.target.value.trim(),low=n.toLowerCase(),key=NAMES.filter(function(x){return x.toLowerCase()===low})[0],saved=(S.brokers||{})[n],msg='';
+if(saved){$('#bR').value=+(saved.rate*100).toFixed(2);$('#bT').value=saved.dtax;msg='Your saved rates.'}
+else if(key){var r=RATES[key]||[2.1,0];$('#bR').value=r[0];
+msg=(r[1]?'Filled from a public guide.':'No reliable published rate, so this is an estimate.')+' Confirm it with the firm, then save.'}
+$('#bH').textContent=msg;
+});
 function h(s){return esc(s==null?'':s)}
 
 /* ---- broker rates ---- */
@@ -10,7 +20,7 @@ var B=S.brokers||{},cur=S.broker||'',r=((S.rate||0.0134)*100).toFixed(2),d=S.dta
 return '<div class="card"><b>Broker and tax rates</b><div class="mute" style="font-size:12px;margin:4px 0">Type your stockbroker or investment bank, enter its rates, then save. Tap a saved name to switch. Check the rates with the firm.</div>'
 +Object.keys(B).map(function(n){return '<button class="ghost" data-bpick="'+h(n)+'" style="margin:4px 6px 0 0">'+(n===cur?'✓ ':'')+h(n)+'</button>'}).join('')
 +'<label>Stockbroker or investment bank</label><input id="bN" list="bl" value="'+h(cur)+'"><datalist id="bl">'+NAMES.map(function(n){return '<option value="'+h(n)+'">'}).join('')+'</datalist>'
-+'<label>Broker fee and levies per trade (%)</label><input id="bR" type="number" inputmode="decimal" step="0.01" value="'+r+'">'
++'<label>Broker fee and levies per trade (%)</label><input id="bR" type="number" inputmode="decimal" step="0.01" value="'+r+'"><div class="mute" id="bH" style="font-size:12px"></div>'
 +'<label>Tax on dividends (%). Set by tax law, not by your broker</label><input id="bT" type="number" inputmode="decimal" step="0.1" value="'+d+'">'
 +'<div style="margin-top:10px"><button class="btn" id="bSave">Save rates</button></div></div>';
 }
