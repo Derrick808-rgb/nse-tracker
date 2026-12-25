@@ -108,27 +108,37 @@ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+
 a.download='nse-statement-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Statement downloaded');
 }
 /* app lock: stays on this phone */
-var KEY='nse-pin';
+var KEY='nse-pin',REC='nse-pin-rec';
+function word(v){return hash(String(v).trim().toLowerCase())}
 function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function hash(p){var h=5381,s='nse'+p;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return String(h)}
 function lock(){
 if(!get()||$('#lockbox'))return;
 var d=document.createElement('div');d.id='lockbox';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0f17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px';
 d.innerHTML='<b style="color:#fff">Enter your PIN</b><input id="pinIn" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center">';
+var rec=null;try{rec=localStorage.getItem(REC)}catch(e){}
+if(rec){d.insertAdjacentHTML('beforeend','<button class="ghost" id="pinF">Forgot PIN?</button>');
+d.querySelector('#pinF').addEventListener('click',function(){
+this.outerHTML='<input id="pinR" placeholder="Your recovery word" autocomplete="off" style="max-width:220px;text-align:center"><button class="btn" id="pinOk">Remove PIN</button>';
+d.querySelector('#pinOk').addEventListener('click',function(){
+if(word(d.querySelector('#pinR').value)!==rec){toast('Wrong recovery word');return}
+try{localStorage.removeItem(KEY);localStorage.removeItem(REC)}catch(e){}
+d.remove();render();toast('PIN removed. Set a new one in Settings')});
+});}
 document.body.appendChild(d);
 d.querySelector('input').addEventListener('input',function(){if(this.value.length<4)return;if(hash(this.value)===get())d.remove();else{this.value='';toast('Wrong PIN')}});
 }
 var away=0;document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
 /* settings card */
 var prev=window.st;
-window.st=function(){var on=!!get();return prev()+'<div class="card"><b>Tools</b><div style="margin-top:8px"><button class="ghost" id="xCsv">Download statement</button> <button class="ghost" id="xShare">Share this app</button></div><label>'+(on?'App lock is on. Enter your PIN to turn it off':'App lock: choose a 4-digit PIN')+'</label><input id="xPin" type="password" inputmode="numeric" maxlength="4"><div style="margin-top:8px"><button class="btn" id="xLock">'+(on?'Turn lock off':'Turn lock on')+'</button></div></div>'};
+window.st=function(){var on=!!get();return prev()+'<div class="card"><b>Tools</b><div style="margin-top:8px"><button class="ghost" id="xCsv">Download statement</button> <button class="ghost" id="xShare">Share this app</button></div><label>'+(on?'App lock is on. Enter your PIN to turn it off':'App lock: choose a 4-digit PIN')+'</label><input id="xPin" type="password" inputmode="numeric" maxlength="4">'+(on?'':'<label>Recovery word, in case you forget the PIN</label><input id="xRec" autocomplete="off">')+'<div style="margin-top:8px"><button class="btn" id="xLock">'+(on?'Turn lock off':'Turn lock on')+'</button></div></div>'};
 document.addEventListener('click',function(e){
 var id=(e.target.closest('#xCsv,#xShare,#xLock')||{}).id;if(!id)return;
 if(id==='xCsv')statement();
 else if(id==='xShare'){var data={title:'NSE Tracker',text:'Track your NSE shares with this app',url:APK};
 if(navigator.share)navigator.share(data).catch(function(){});else navigator.clipboard.writeText(APK).then(function(){toast('Link copied')})}
 else{var v=$('#xPin').value;if(!/^\d{4}$/.test(v)){toast('Enter 4 digits');return}
-try{if(!get()){localStorage.setItem(KEY,hash(v));toast('App lock on')}else if(hash(v)===get()){localStorage.removeItem(KEY);toast('App lock off')}else{toast('Wrong PIN');return}}catch(x){toast('Could not save the PIN');return}
+try{if(!get()){var w=$('#xRec').value;if(w.trim().length<4){toast('Add a recovery word of 4 or more letters');return}localStorage.setItem(REC,word(w));localStorage.setItem(KEY,hash(v));toast('App lock on')}else if(hash(v)===get()){localStorage.removeItem(KEY);localStorage.removeItem(REC);toast('App lock off')}else{toast('Wrong PIN');return}}catch(x){toast('Could not save the PIN');return}
 render()}
 });
 lock();render();
