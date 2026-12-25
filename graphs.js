@@ -26,7 +26,9 @@ return t;
 
 function gdata(){
 if(!S.snaps||!Object.keys(S.snaps).length)snap();
-var ks=Object.keys(S.snaps).sort(),tr=!!S.tr,D={dt:[],inv:[],val:[],cd:[],ns:[],hasB:true};
+var ks=Object.keys(S.snaps).sort(),tr=!!S.tr;
+if(S.gr){var from=new Date(Date.now()-S.gr*864e5).toISOString().slice(0,10),cut=ks.filter(function(d){return d>=from});ks=cut.length>1?cut:ks.slice(-2)}
+var D={dt:[],inv:[],val:[],cd:[],ns:[],hasB:true};
 ks.forEach(function(d){
 var s=S.snaps[d];
 D.dt.push(dl(d));D.inv.push(s.inv);D.val.push(s.tot);
