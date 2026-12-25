@@ -49,9 +49,9 @@ jobs:
             signingConfigs {
               release {
                 storeFile file('release.keystore')
-                storePassword 'nsetracker'
+                storePassword System.getenv('KEY_PASSWORD')
                 keyAlias 'nsetracker'
-                keyPassword 'nsetracker'
+                keyPassword System.getenv('KEY_PASSWORD')
               }
             }
             buildTypes {
@@ -138,15 +138,22 @@ jobs:
             "$IM" icon-512.png -fuzz 22% -transparent '#1F6B4A' -resize ${g}x${g} -background none -gravity center -extent ${fs}x${fs} android/app/src/main/res/mipmap-$name/ic_launcher_foreground.png
           done
       - name: Add the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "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" | base64 -d > android/app/release.keystore
+          [ -n "$KEYSTORE_B64" ] && [ -n "$KEY_PASSWORD" ] || { echo "Add the KEYSTORE_B64 and KEY_PASSWORD secrets first"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
       - name: Build the APK
         env:
           VERSION_CODE: ${{ github.run_number }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle -p android assembleRelease -Pandroid.useAndroidX=true --no-daemon --console=plain
       - name: Show the signing fingerprint
+        env:
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          keytool -list -v -keystore android/app/release.keystore -storepass nsetracker | grep SHA256
+          keytool -list -v -keystore android/app/release.keystore -storepass "$KEY_PASSWORD" | grep SHA256
       - name: Publish the APK under Releases
         env:
           GH_TOKEN: ${{ github.token }}
