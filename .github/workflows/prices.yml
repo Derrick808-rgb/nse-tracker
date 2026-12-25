@@ -30,6 +30,24 @@ jobs:
         id: prices
         run: node scripts/fetch-data.mjs
         continue-on-error: true
+      - name: Keep the daily closing prices
+        run: |
+          cat > /tmp/history.js <<'EOF'
+          const fs = require('fs');
+          const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
+          const now = read('prices.json'), h = read('history.json', { days: {} });
+          const d = new Date(Date.parse(now.asof) + 3 * 3600e3), day = d.toISOString().slice(0, 10);
+          const fixed = ['01-01', '05-01', '06-01', '10-10', '10-20', '12-12', '12-25', '12-26'];
+          const moving = read('holidays.json', { moving: {} }).moving || {};
+          if (d.getUTCDay() % 6 && !fixed.includes(day.slice(5)) && !moving[day]) {
+            const p = {};
+            for (const [t, s] of Object.entries(now.stocks)) if (s.price > 0) p[t] = s.price;
+            h.days[day] = { nasi: now.nasi, p };
+            fs.writeFileSync('history.json', JSON.stringify(h));
+          }
+          EOF
+          node /tmp/history.js
+        continue-on-error: true
       - name: Fetch dividends
         run: node scripts/fetch-dividends.mjs
         continue-on-error: true
@@ -47,6 +65,7 @@ jobs:
           git config user.name "nse-bot"
           git config user.email "nse-bot@users.noreply.github.com"
           git add prices.txt prices.json news.json dividends.json
+          git add history.json || true
           git add news-archive-*.json || true
           git diff --cached --quiet || (git commit -m "Update data" && git pull --rebase origin main && git push)
       - name: Mark the run red if prices failed
