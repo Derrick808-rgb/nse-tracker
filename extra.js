@@ -114,20 +114,43 @@ function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function hash(p){var h=5381,s='nse'+p;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return String(h)}
 function lock(){
 if(!get()||$('#lockbox'))return;
-var d=document.createElement('div');d.id='lockbox';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0f17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px';
-d.innerHTML='<b style="color:#fff">Enter your PIN</b><input id="pinIn" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center">';
+var st=document.createElement('style');st.textContent=
+'#lockbox{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:var(--ink);background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(var(--acc-rgb),.18),transparent 70%),radial-gradient(ellipse 90% 40% at 50% 100%,rgba(var(--glow-rgb),.22),transparent 70%),var(--bg);transition:opacity .35s}'
++'#lockbox svg{width:100%;max-width:340px;height:120px;overflow:visible}#lkLine{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}#lkDot{fill:var(--brand)}'
++'#lockbox.bad #lkLine{stroke:var(--down)}#lockbox.bad #lkDot{fill:var(--down)}#lockbox.bad #lkDots{animation:lkShake .4s}'
++'#lkDots{display:flex;gap:16px}#lkDots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand);transition:.2s}#lkDots i.on{background:var(--brand);transform:scale(1.25)}'
++'#lkPad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}#lkPad button{height:72px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 24px Outfit,sans-serif;transition:transform .1s}#lkPad button:active{transform:scale(.9);background:rgba(var(--acc-rgb),.3)}'
++'@keyframes lkShake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}@media(max-height:640px){#lockbox svg{height:60px}#lkPad button{height:56px}}';
+var d=document.createElement('div');d.id='lockbox';
+d.innerHTML='<svg viewBox="0 0 340 120" preserveAspectRatio="none"><polyline id="lkLine"/><circle id="lkDot" r="6"/></svg><b>Enter your PIN</b><div id="lkDots"><i></i><i></i><i></i><i></i></div><div id="lkPad">'
++[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return k===''?'<span></span>':'<button data-k="'+k+'">'+k+'</button>'}).join('')+'</div>';
+d.appendChild(st);document.body.appendChild(d);
+/* the live line: it drifts, climbs with each digit, falls on a wrong PIN */
+var v='',pts=[],level=75,t=0,line=d.querySelector('#lkLine'),dot=d.querySelector('#lkDot');
+for(var i=0;i<35;i++)pts.push(75);
+function tick(){if(!d.isConnected)return;t++;pts.push(level+Math.sin(t/2)*7+Math.random()*10-5);pts.shift();
+line.setAttribute('points',pts.map(function(y,i){return i*10+','+y.toFixed(1)}).join(' '));dot.setAttribute('cx',340);dot.setAttribute('cy',pts[34].toFixed(1));setTimeout(tick,110)}
+tick();
+function dots(){[].forEach.call(d.querySelectorAll('#lkDots i'),function(x,i){x.className=i<v.length?'on':''});if(!d.classList.contains('bad'))level=75-v.length*14}
+d.querySelector('#lkPad').addEventListener('click',function(e){
+var k=e.target.dataset.k;if(k===undefined||v.length>3)return;
+v=k==='⌫'?v.slice(0,-1):v+k;dots();if(v.length<4)return;
+if(hash(v)===get()){level=5;setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},350)},300)}
+else{d.classList.add('bad');level=112;toast('Wrong PIN');setTimeout(function(){d.classList.remove('bad');v='';dots()},600)}
+});
 var rec=null;try{rec=localStorage.getItem(REC)}catch(e){}
 if(rec){d.insertAdjacentHTML('beforeend','<button class="ghost" id="pinF">Forgot PIN?</button>');
 d.querySelector('#pinF').addEventListener('click',function(){
+d.querySelector('#lkPad').remove();d.querySelector('#lkDots').remove();
 this.outerHTML='<input id="pinR" placeholder="Your recovery word" autocomplete="off" style="max-width:220px;text-align:center"><button class="btn" id="pinOk">Remove PIN</button>';
 d.querySelector('#pinOk').addEventListener('click',function(){
 if(word(d.querySelector('#pinR').value)!==rec){toast('Wrong recovery word');return}
 try{localStorage.removeItem(KEY);localStorage.removeItem(REC)}catch(e){}
 d.remove();render();toast('PIN removed. Set a new one in Settings')});
 });}
-document.body.appendChild(d);
-d.querySelector('input').addEventListener('input',function(){if(this.value.length<4)return;if(hash(this.value)===get())d.remove();else{this.value='';toast('Wrong PIN')}});
 }
+/* remember the current colours for the opening animation */
+setInterval(function(){try{var c=getComputedStyle(document.documentElement);localStorage.setItem('nse-splash',c.getPropertyValue('--bg').trim()+'|'+c.getPropertyValue('--brand').trim())}catch(e){}},3000);
 var away=0;document.addEventListener('visibilitychange',function(){if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lock()});
 /* settings card */
 var prev=window.st;
