@@ -18,7 +18,7 @@ try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabMana
 catch (e) { db = getFirestore(app); }
 
 const LS = localStorage;
-const KEYS = ['trades','divs','alerts','watch','goal','seenDiv','rate','dtax','tr','taxY','del','pal'];
+const KEYS = ['trades','divs','alerts','watch','goal','seenDiv','rate','dtax','tr','taxY','del','pal','brokers','broker','gr'];
 const ID_KEYS = ['trades','divs','alerts'];
 const q = function (s) { return document.querySelector(s); };
 const esc2 = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
@@ -73,7 +73,7 @@ function merge(a, b) {
   o.del = del;
   o.watch = Array.from(new Set((b.watch || []).concat(a.watch || [])));
   o.seenDiv = Array.from(new Set((b.seenDiv || []).concat(a.seenDiv || [])));
-  ['goal','rate','dtax','tr','taxY'].forEach(function (k) { if (!(k in o) && k in a) o[k] = a[k]; });
+  ['goal','rate','dtax','tr','taxY','brokers','broker'].forEach(function (k) { if (!(k in o) && k in a) o[k] = a[k]; });
   return o;
 }
 function apply(d) {
