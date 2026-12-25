@@ -4,7 +4,7 @@
   "description": "Track NSE shares, your portfolio and dividends",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#0D110F",
   "theme_color": "#0D110F",
   "icons": [
