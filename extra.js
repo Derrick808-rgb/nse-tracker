@@ -258,6 +258,7 @@ new MutationObserver(spread).observe(document.body,{childList:true,subtree:true}
 (function(){
 var s=document.createElement('style');s.textContent=
 'html:has(.sheet.show),html:has(.sheet.show) body{overflow:hidden!important;overscroll-behavior:none}.sheet>div{overscroll-behavior:contain}'
++'.card:has(>.xinfo){flex-wrap:wrap;align-content:flex-start}.card>.xinfo{flex:1 1 100%}'
 +'.xinfo{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}.xinfo div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.xinfo span{color:var(--mute)}'
 +'@media (min-width:700px){.sheet>div{max-width:none!important;border-radius:0}#mlist .card:first-child [style*="height"]{max-height:110px}}';
 document.head.appendChild(s);
@@ -278,9 +279,19 @@ add(card(/^\s*Data/),rows([['Trades recorded',S.trades.length],['Dividends recor
 add(card(/^\s*Install app/),'<b>Tips</b><div><span>Turn your phone sideways to see more cards at once.</span></div><div><span>Settings → Tools can download your statement and share the app.</span></div><div><span>Phone Back steps back one screen.</span></div>');
 }
 if(tab==='nw')[].forEach.call(document.querySelectorAll('#mlist>.card'),function(c){
-var text=c.textContent,t=Object.keys(S.prices).filter(function(k){return new RegExp('\\b'+k+'\\b').test(text)&&S.prices[k].p})[0];
-if(t)add(c,rows([[t+' price now','KES '+f(S.prices[t].p)]]));
+if(!CO||c.querySelector(':scope>.xinfo'))return;
+var text=c.textContent,t=Object.keys(CO).filter(function(k){return new RegExp('\\b'+k+'\\b').test(text)||(name(k)!==k&&text.indexOf(name(k))>-1)})[0];
+if(!t||!CO[t].about)return;
+var p=S.prices[t];
+add(c,'<b>About '+esc(name(t))+'</b><div><span>'+esc((CO[t].about.match(/^.*?\.(\s|$)/)||[CO[t].about])[0])+'</span></div>'+(p&&p.p?rows([[t+' price now','KES '+f(p.p)]]):''));
 });
+var g=card(/^\s*Saving for something/);
+if(tab==='pf'&&g&&H.length){
+var list=H.map(function(o){var p=S.prices[o.t];return[o.t,p&&p.p?(o.q*p.p-o.c)/o.c*100:0]}).sort(function(a,b){return b[1]-a[1]});
+var pc=function(x){return x[0]+' '+(x[1]>=0?'+':'')+x[1].toFixed(2)+'%'};
+add(g,rows([['Best so far',pc(list[0])],['Weakest so far',pc(list[list.length-1])]]));
 }
+}
+var CO=null;fetch('companies.json').then(function(r){return r.json()}).then(function(j){CO=j;fill()}).catch(function(){});
 var wait;new MutationObserver(function(){clearTimeout(wait);wait=setTimeout(fill,150)}).observe(document.querySelector('#app'),{childList:true,subtree:true});fill();
 })();
