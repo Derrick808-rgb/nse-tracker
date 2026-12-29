@@ -232,7 +232,9 @@ var s=document.createElement('style');s.textContent=
 +'main#app .card{break-inside:avoid}'
 +'main#app>.seg:has([data-gr]){column-span:none}'
 +'main#app .wide{column-span:all;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:16px;align-items:start}main#app .wide>h2,main#app .wide>h3,main#app .wide>.sec,main#app .wide>:not(.card){grid-column:1/-1}'
-+'nav{max-width:640px;margin-left:auto!important;margin-right:auto!important}#sheetBody{max-width:720px;margin-left:auto;margin-right:auto}}'
++'main#app{max-width:none!important}main#app #mlist{column-span:all;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:stretch}main#app #mlist>:not(.card){grid-column:1/-1}main#app #mlist>.card{margin:0}'
++'#sheetBody{max-width:720px;margin-left:auto;margin-right:auto}}'
++'@media (min-width:1000px){main#app #mlist>.card:first-child{grid-column:span 2;grid-row:span 2}}'
 +'@media (max-height:500px){#lockbox{gap:6px!important;padding:8px!important;justify-content:safe center!important;overflow-y:auto}#lockbox svg{display:none}#lkPad{gap:6px!important;grid-template-columns:repeat(3,56px)!important}#lkPad button{height:44px!important;font-size:18px!important}}';
 document.head.appendChild(s);
 /* lay the company list out in columns */
