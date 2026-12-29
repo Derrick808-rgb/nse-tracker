@@ -232,11 +232,24 @@ var s=document.createElement('style');s.textContent=
 +'main#app,main#app .wide{display:flex;flex-wrap:wrap;column-gap:14px;align-content:flex-start;align-items:stretch}'
 +'main#app>*,main#app .wide>*{flex:1 1 100%;min-width:0;box-sizing:border-box}'
 +'main#app>.card,main#app .wide>.card{flex:1 1 340px}'
++'main#app .card.form{display:flex;flex-wrap:wrap;column-gap:14px}main#app .card.form>*{flex:1 1 100%}main#app .card.form>.fld{flex:1 1 280px}.fld input,.fld select{width:100%}'
 +'nav{margin-left:auto!important;margin-right:auto!important}#sheetBody{max-width:900px;margin-left:auto;margin-right:auto}}'
 +'@media (max-height:500px){#lockbox{gap:6px!important;padding:8px!important;justify-content:safe center!important;overflow-y:auto}#lockbox svg{display:none}#lkPad{gap:6px!important;grid-template-columns:repeat(3,56px)!important}#lkPad button{height:44px!important;font-size:18px!important}}';
 document.head.appendChild(s);
 /* lists of cards sit inside boxes: let those share rows too */
 function spread(){[].forEach.call(document.querySelectorAll('#app div:not(.card):not(.wide):not(.row):not(.seg)'),function(d){
-if(d.querySelector(':scope>.card'))d.classList.add('wide')})}
+if(d.querySelector(':scope>.card'))d.classList.add('wide')});
+if(window.innerWidth<700)return;
+/* search bars go on top */
+var app=$('#app'),top=app&&app.querySelector(':scope>.seg,:scope>h1');
+var find=app&&[].filter.call(app.querySelectorAll('input[placeholder]'),function(i){return /Search by name/.test(i.placeholder)})[0];
+var news=$('#nsq'),box=find||(news&&news.closest('.card'));
+if(box&&top&&box.parentNode===app&&top.nextElementSibling!==box)app.insertBefore(box,top.nextElementSibling);
+/* long forms: fields sit side by side */
+[].forEach.call(document.querySelectorAll('#app .card'),function(c){
+var l=c.querySelectorAll(':scope>label');if(l.length<3)return;c.classList.add('form');
+[].forEach.call(l,function(x){var n=x.nextElementSibling;if(!n||!/INPUT|SELECT|TEXTAREA/.test(n.tagName))return;
+var w=document.createElement('div');w.className='fld';c.insertBefore(w,x);w.appendChild(x);w.appendChild(n)});
+});}
 new MutationObserver(spread).observe(document.body,{childList:true,subtree:true});spread();
 })();
