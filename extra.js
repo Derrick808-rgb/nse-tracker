@@ -224,20 +224,19 @@ if((tab==='pf'||tab==='mk')&&!(sh&&sh.classList.contains('show'))&&!(a&&a.tagNam
 fetch('history.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){H=j.days;check();setInterval(check,3000)}).catch(function(){});
 })();
 
-// wide screens: landscape phone and computer
+// wide screens: cards share each row and stretch to fill it
 (function(){
+var W='main#app,main#app .wide';
 var s=document.createElement('style');s.textContent=
-'@media (min-width:700px){main#app{max-width:1200px!important;column-width:320px;column-gap:16px;padding-left:24px;padding-right:24px}'
-+'main#app>*{break-inside:avoid}main#app>h1,main#app>h2,main#app>h3,main#app>p,main#app>.seg{column-span:all}'
-+'main#app .card{break-inside:avoid}'
-+'main#app>.seg:has([data-gr]){column-span:none}'
-+'main#app .wide{column-span:all;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:16px;align-items:start}main#app .wide>h2,main#app .wide>h3,main#app .wide>.sec,main#app .wide>:not(.card){grid-column:1/-1}'
-+'main#app{max-width:none!important}main#app #mlist{column-span:all;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:stretch}main#app #mlist>:not(.card){grid-column:1/-1}main#app #mlist>.card{margin:0}'
-+'#sheetBody{max-width:720px;margin-left:auto;margin-right:auto}}'
-+'@media (min-width:1000px){main#app #mlist>.card:first-child{grid-column:span 2;grid-row:span 2}}'
+'@media (min-width:700px){main#app{max-width:none!important;padding-left:24px;padding-right:24px}'
++'main#app,main#app .wide{display:flex;flex-wrap:wrap;column-gap:14px;align-content:flex-start;align-items:stretch}'
++'main#app>*,main#app .wide>*{flex:1 1 100%;min-width:0;box-sizing:border-box}'
++'main#app>.card,main#app .wide>.card{flex:1 1 340px}'
++'nav{margin-left:auto!important;margin-right:auto!important}#sheetBody{max-width:900px;margin-left:auto;margin-right:auto}}'
 +'@media (max-height:500px){#lockbox{gap:6px!important;padding:8px!important;justify-content:safe center!important;overflow-y:auto}#lockbox svg{display:none}#lkPad{gap:6px!important;grid-template-columns:repeat(3,56px)!important}#lkPad button{height:44px!important;font-size:18px!important}}';
 document.head.appendChild(s);
-/* lay the company list out in columns */
-function spread(){var c=document.querySelector('#app .card[data-info]');if(c&&!c.parentNode.matches('main,.wide'))c.parentNode.classList.add('wide')}
+/* lists of cards sit inside boxes: let those share rows too */
+function spread(){[].forEach.call(document.querySelectorAll('#app div:not(.card):not(.wide):not(.row):not(.seg)'),function(d){
+if(d.querySelector(':scope>.card'))d.classList.add('wide')})}
 new MutationObserver(spread).observe(document.body,{childList:true,subtree:true});spread();
 })();
