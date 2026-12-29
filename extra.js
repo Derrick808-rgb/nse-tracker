@@ -253,3 +253,34 @@ var w=document.createElement('div');w.className='fld';c.insertBefore(w,x);w.appe
 });}
 new MutationObserver(spread).observe(document.body,{childList:true,subtree:true});spread();
 })();
+
+// keep the page still behind a company page, and add info to roomy cards
+(function(){
+var s=document.createElement('style');s.textContent=
+'html:has(.sheet.show),html:has(.sheet.show) body{overflow:hidden!important;overscroll-behavior:none}.sheet>div{overscroll-behavior:contain}'
++'.xinfo{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}.xinfo div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.xinfo span{color:var(--mute)}'
++'@media (min-width:700px){.sheet>div{max-width:none!important;border-radius:0}#mlist .card:first-child [style*="height"]{max-height:110px}}';
+document.head.appendChild(s);
+function rows(a){return a.map(function(r){return '<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')}
+function add(c,html){if(c&&!c.querySelector(':scope>.xinfo'))c.insertAdjacentHTML('beforeend','<div class="xinfo">'+html+'</div>')}
+function card(re){return [].filter.call(document.querySelectorAll('#app .card'),function(c){return re.test(c.textContent.slice(0,60))})[0]}
+function fill(){
+if(window.innerWidth<700)return;
+var H=holdings().list,fees=0,div=0;
+S.trades.forEach(function(x){fees+=x.fee||0});(S.divs||[]).forEach(function(x){div+=x.net});
+if(tab==='pf'&&H.length){
+var v=0,c=0,up=0,big=null,bv=0;H.forEach(function(o){var p=S.prices[o.t],x=p&&p.p?o.q*p.p:o.c;v+=x;c+=o.c;if(x>=o.c)up++;if(x>bv){bv=x;big=o.t}});
+add(card(/^\s*You put in/),rows([['Companies you own',H.length],['In profit / in loss',up+' / '+(H.length-up)],['Rise needed to break even',v<c?((c-v)/v*100).toFixed(2)+'%':'You are ahead'],['Fees paid so far','KES '+f(fees)],['Dividends received','KES '+f(div)],['Largest holding',big+' ('+Math.round(bv/v*100)+'%)']]));
+add(card(/^\s*Where your money/),rows([['Largest holding',big+' · KES '+f(bv)],['Average per company','KES '+f(v/H.length)]]));
+}
+if(tab==='st'){
+add(card(/^\s*Data/),rows([['Trades recorded',S.trades.length],['Dividends recorded',(S.divs||[]).length],['Companies watched',(S.watch||[]).length||Object.keys(S.watch||{}).length],['Price alerts',(S.alerts||[]).length],['Fees paid','KES '+f(fees)]]));
+add(card(/^\s*Install app/),'<b>Tips</b><div><span>Turn your phone sideways to see more cards at once.</span></div><div><span>Settings → Tools can download your statement and share the app.</span></div><div><span>Phone Back steps back one screen.</span></div>');
+}
+if(tab==='nw')[].forEach.call(document.querySelectorAll('#mlist>.card'),function(c){
+var text=c.textContent,t=Object.keys(S.prices).filter(function(k){return new RegExp('\\b'+k+'\\b').test(text)&&S.prices[k].p})[0];
+if(t)add(c,rows([[t+' price now','KES '+f(S.prices[t].p)]]));
+});
+}
+var wait;new MutationObserver(function(){clearTimeout(wait);wait=setTimeout(fill,150)}).observe(document.querySelector('#app'),{childList:true,subtree:true});fill();
+})();
